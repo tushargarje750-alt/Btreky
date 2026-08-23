@@ -1,0 +1,201 @@
+.reviewSection {
+  margin-top: 2.5rem;
+  padding-top: 2rem;
+  border-top: 2px solid var(--whiteColorDeam);
+
+  .reviewHeader {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+
+    h2 {
+      font-size: 1.2rem;
+      color: var(--blackColor);
+      position: relative;
+      width: max-content;
+
+      &::after {
+        position: absolute;
+        content: '';
+        background: var(--SecondaryColor);
+        height: 4px;
+        width: 100%;
+        right: 0;
+        bottom: -4px;
+      }
+    }
+
+    .avgRating {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+
+      .avgNum {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--blackColor);
+      }
+
+      .totalNum {
+        font-size: 0.82rem;
+        color: var(--greyText);
+      }
+    }
+  }
+
+  .stars {
+    display: flex;
+    gap: 2px;
+
+    .star {
+      font-size: 1.2rem;
+      color: var(--greyText);
+
+      &.filled { color: #f6ad55; }
+    }
+
+    &.interactive .star {
+      cursor: pointer;
+      transition: color 0.15s;
+      &:hover { color: #f6ad55; }
+    }
+  }
+
+  .reviewForm {
+    background: var(--bodyColor);
+    border-radius: 12px;
+    padding: 1.25rem;
+    margin-bottom: 2rem;
+
+    h3 {
+      font-size: 1rem;
+      color: var(--blackColor);
+      margin-bottom: 1rem;
+    }
+
+    .ratingPicker {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.9rem;
+      font-size: 0.85rem;
+      color: var(--textColor);
+      font-weight: 600;
+
+      .stars .star { font-size: 1.6rem; }
+    }
+
+    textarea {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 1.5px solid var(--whiteColorDeam);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      resize: vertical;
+      outline: none;
+      background: var(--whiteColor);
+      color: var(--blackColor);
+      margin-bottom: 0.75rem;
+
+      &:focus { border-color: var(--PrimaryColor); }
+    }
+
+    .reviewError {
+      color: #e53e3e;
+      font-size: 0.83rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .submitBtn {
+      color: var(--whiteColor);
+      font-weight: 600;
+      font-size: 0.9rem;
+      &:disabled { opacity: 0.7; cursor: not-allowed; }
+    }
+  }
+
+  .loginPrompt, .noReviews, .loadingText {
+    color: var(--textColor);
+    font-size: 0.9rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .reviewList {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .reviewCard {
+    background: var(--whiteColor);
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    box-shadow: 0 1px 4px rgba(140, 140, 141, 0.2);
+
+    .reviewTop {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 0.75rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+
+      .reviewer {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+
+        .avatar {
+          width: 36px;
+          height: 36px;
+          border-radius: 50%;
+          background: var(--gradientColor);
+          color: white;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-weight: 700;
+          font-size: 0.95rem;
+        }
+
+        strong {
+          display: block;
+          font-size: 0.9rem;
+          color: var(--blackColor);
+        }
+
+        .reviewDate {
+          font-size: 0.75rem;
+          color: var(--greyText);
+        }
+      }
+
+      .reviewRight {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0.3rem;
+
+        .deleteBtn {
+          background: none;
+          border: none;
+          color: #e53e3e;
+          font-size: 0.75rem;
+          cursor: pointer;
+          padding: 0;
+          &:hover { text-decoration: underline; }
+        }
+      }
+    }
+
+    .reviewComment {
+      font-size: 0.88rem;
+      color: var(--textColor);
+      line-height: 1.7;
+    }
+  }
+}

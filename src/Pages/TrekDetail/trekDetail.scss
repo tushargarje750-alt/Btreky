@@ -1,0 +1,219 @@
+.trekDetail {
+  padding-top: 6rem;
+  padding-bottom: 3rem;
+
+  .backBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: none;
+    border: none;
+    color: var(--PrimaryColor);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-bottom: 1.5rem;
+    padding: 0;
+
+    .icon { font-size: 1.2rem; }
+
+    &:hover { color: var(--SecondaryColor); }
+  }
+
+  .trekHero {
+    width: 100%;
+    height: 280px;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 2rem;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  .trekBody {
+    .trekHeader {
+      margin-bottom: 1.5rem;
+
+      h1 {
+        font-size: 1.8rem;
+        color: var(--blackColor);
+        margin-bottom: 0.5rem;
+      }
+
+      .locationRow {
+        gap: 1rem;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+
+      .location {
+        gap: 0.4rem;
+        color: var(--textColor);
+        font-size: 0.95rem;
+
+        .icon {
+          font-size: 1.1rem;
+          color: var(--PrimaryColor);
+        }
+      }
+
+      .mapsLink {
+        cursor: pointer;
+        &:hover { color: var(--PrimaryColor); text-decoration: underline; }
+      }
+
+      .mapsBtn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--whiteColor);
+        background: var(--gradientColor);
+        padding: 0.3rem 0.9rem;
+        border-radius: 20px;
+        text-decoration: none;
+        transition: opacity 0.2s;
+
+        &:hover { opacity: 0.85; }
+      }
+    }
+
+    .trekMeta {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      margin-bottom: 2rem;
+
+      .metaCard {
+        background: var(--cardBG);
+        border-radius: 8px;
+        padding: 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+
+        .label {
+          font-size: 0.72rem;
+          color: var(--greyText);
+          text-transform: uppercase;
+          font-weight: 600;
+          letter-spacing: 0.05em;
+        }
+
+        .value {
+          font-size: 1rem;
+          color: var(--blackColor);
+          font-weight: 600;
+
+          &.grade { color: var(--PrimaryColor); }
+          &.price { color: var(--SecondaryColor); }
+        }
+      }
+    }
+
+    .trekDescription,
+    .trekHighlights {
+      margin-bottom: 2rem;
+
+      h2 {
+        position: relative;
+        font-size: 1.2rem;
+        color: var(--blackColor);
+        margin-bottom: 0.9rem;
+        width: max-content;
+
+        &::after {
+          position: absolute;
+          content: '';
+          background: var(--SecondaryColor);
+          height: 4px;
+          width: 100%;
+          right: 0;
+          bottom: -4px;
+        }
+      }
+
+      p {
+        color: var(--textColor);
+        line-height: 1.8;
+        font-size: 0.95rem;
+      }
+
+      ul {
+        padding: 0;
+
+        li {
+          color: var(--textColor);
+          padding: 0.45rem 0;
+          font-size: 0.95rem;
+
+          &::before {
+            content: '✓  ';
+            color: var(--SecondaryColor);
+            font-weight: 700;
+          }
+        }
+      }
+    }
+
+    .successBox {
+      background: #c6f6d5;
+      border-radius: 8px;
+      padding: 1rem 1.2rem;
+      margin-bottom: 2rem;
+      color: #276749;
+      font-weight: 500;
+
+      .linkBtn {
+        background: none;
+        border: none;
+        color: #276749;
+        font-weight: 700;
+        cursor: pointer;
+        text-decoration: underline;
+        font-size: inherit;
+        padding: 0;
+      }
+    }
+
+    .bookBtn {
+      color: var(--whiteColor);
+      font-weight: 600;
+      font-size: 1rem;
+      padding: 0.8rem 2.5rem;
+    }
+  }
+
+  .notFound {
+    text-align: center;
+    padding: 5rem 0;
+
+    h2 {
+      color: var(--textColor);
+      margin-bottom: 1.5rem;
+    }
+
+    .btn { color: var(--whiteColor); font-weight: 600; }
+  }
+}
+
+@media screen and (min-width: 600px) {
+  .trekDetail {
+    .trekHero { height: 380px; }
+    .trekBody .trekMeta { grid-template-columns: repeat(3, 1fr); }
+  }
+}
+
+@media screen and (min-width: 1240px) {
+  .trekDetail {
+    .trekHero { height: 460px; }
+    .trekBody {
+      .trekHeader h1 { font-size: 2.2rem; }
+      .trekMeta { grid-template-columns: repeat(5, 1fr); }
+    }
+  }
+}
