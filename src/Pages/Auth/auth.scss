@@ -1,0 +1,132 @@
+.authOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 5000;
+  padding: 1rem;
+}
+
+.authModal {
+  background: var(--whiteColor);
+  border-radius: 16px;
+  padding: 2rem;
+  width: 100%;
+  max-width: 420px;
+  position: relative;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+
+  .closeBtn {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: none;
+    border: none;
+    font-size: 1.1rem;
+    cursor: pointer;
+    color: var(--greyText);
+    padding: 0.2rem 0.5rem;
+    border-radius: 50%;
+
+    &:hover { color: var(--blackColor); background: var(--inputColor); }
+  }
+
+  .authTabs {
+    gap: 0;
+    margin-bottom: 1.5rem;
+    background: var(--inputColor);
+    border-radius: 8px;
+    padding: 4px;
+
+    .tabBtn {
+      flex: 1;
+      padding: 0.5rem;
+      border: none;
+      background: none;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--textColor);
+      transition: all 0.2s;
+
+      &.active {
+        background: var(--whiteColor);
+        color: var(--PrimaryColor);
+        box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+      }
+    }
+  }
+
+  .authForm {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+
+    .formGroup {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+
+      label {
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--textColor);
+      }
+
+      input {
+        padding: 0.65rem 1rem;
+        border: 1.5px solid var(--whiteColorDeam);
+        border-radius: 8px;
+        font-size: 0.9rem;
+        outline: none;
+        background: var(--inputColor);
+        transition: border 0.2s;
+
+        &:focus { border-color: var(--PrimaryColor); background: var(--whiteColor); }
+      }
+    }
+
+    .authError {
+      color: #e53e3e;
+      font-size: 0.83rem;
+      background: #fff5f5;
+      border: 1px solid #fed7d7;
+      border-radius: 6px;
+      padding: 0.5rem 0.8rem;
+    }
+
+    .submitBtn {
+      color: var(--whiteColor);
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 0.7rem;
+      width: 100%;
+      justify-content: center;
+      margin-top: 0.25rem;
+
+      &:disabled { opacity: 0.7; cursor: not-allowed; }
+    }
+  }
+
+  .switchText {
+    text-align: center;
+    margin-top: 1rem;
+    font-size: 0.85rem;
+    color: var(--textColor);
+
+    .switchBtn {
+      background: none;
+      border: none;
+      color: var(--PrimaryColor);
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.85rem;
+      padding: 0;
+
+      &:hover { text-decoration: underline; }
+    }
+  }
+}

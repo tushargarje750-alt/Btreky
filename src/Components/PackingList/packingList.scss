@@ -1,0 +1,226 @@
+.packingList {
+  margin-top: 2.5rem;
+  margin-bottom: 2rem;
+  padding: 1.8rem;
+  background: var(--bodyColor);
+  border-radius: 16px;
+
+  .packingHeader {
+    margin-bottom: 1.2rem;
+
+    .packingTitle {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.5rem;
+
+      .packingIcon { font-size: 1.4rem; }
+
+      h2 {
+        font-size: 1.2rem;
+        color: var(--blackColor);
+        margin: 0;
+        position: relative;
+
+        &::after {
+          position: absolute;
+          content: '';
+          background: var(--SecondaryColor);
+          height: 4px;
+          width: 100%;
+          right: 0;
+          bottom: -4px;
+        }
+      }
+
+      .aiChip {
+        display: inline-block;
+        background: var(--gradientColor);
+        color: var(--whiteColor);
+        font-size: 0.7rem;
+        font-weight: 700;
+        padding: 0.15rem 0.6rem;
+        border-radius: 20px;
+      }
+    }
+
+    .packingSubtitle {
+      color: var(--textColor);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+  }
+
+  .generateBtn {
+    color: var(--whiteColor);
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  .packingLoading {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 0;
+
+    .packingSpinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid var(--inputColor);
+      border-top-color: var(--PrimaryColor);
+      border-radius: 50%;
+      animation: packSpin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+
+    p {
+      color: var(--textColor);
+      font-size: 0.9rem;
+      margin: 0;
+    }
+  }
+
+  .packingError {
+    background: #fff5f5;
+    border-radius: 8px;
+    padding: 1rem;
+    color: #c53030;
+
+    p { margin-bottom: 0.8rem; font-size: 0.9rem; }
+  }
+
+  .packingProgress {
+    margin-bottom: 1.5rem;
+
+    span {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--textColor);
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+    }
+
+    .packingBar {
+      height: 6px;
+      background: var(--inputColor);
+      border-radius: 6px;
+      overflow: hidden;
+
+      .packingBarFill {
+        height: 100%;
+        background: var(--gradientColor);
+        border-radius: 6px;
+        transition: width 0.3s ease;
+      }
+    }
+  }
+
+  .categories {
+    display: grid;
+    gap: 1.2rem;
+  }
+
+  .category {
+    background: var(--whiteColor);
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+
+    .categoryName {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--PrimaryColor);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.8rem;
+    }
+  }
+
+  .itemList {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .packItem {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.5rem 0.7rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.15s;
+
+    &:hover { background: var(--bodyColor); }
+
+    &.isChecked {
+      .itemText {
+        text-decoration: line-through;
+        color: var(--greyText);
+      }
+    }
+
+    .checkBox {
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--greyText);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--whiteColor);
+      flex-shrink: 0;
+      background: transparent;
+      transition: all 0.15s;
+    }
+
+    &.isChecked .checkBox {
+      background: var(--SecondaryColor);
+      border-color: var(--SecondaryColor);
+    }
+
+    .itemText {
+      font-size: 0.9rem;
+      color: var(--textColor);
+      transition: color 0.15s;
+    }
+  }
+
+  .regenerateBtn {
+    margin-top: 1.2rem;
+    background: none;
+    border: 2px solid var(--PrimaryColor);
+    color: var(--PrimaryColor);
+    font-weight: 600;
+    padding: 0.55rem 1.4rem;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.88rem;
+    transition: all 0.2s;
+
+    &:hover {
+      background: var(--PrimaryColor);
+      color: var(--whiteColor);
+    }
+  }
+}
+
+@keyframes packSpin {
+  to { transform: rotate(360deg); }
+}
+
+@media screen and (min-width: 600px) {
+  .packingList .categories {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media screen and (min-width: 1024px) {
+  .packingList .categories {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
