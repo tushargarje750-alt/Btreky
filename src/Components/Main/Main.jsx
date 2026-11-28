@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import './main.scss'
 import { HiOutlineLocationMarker, HiOutlineClipboardCheck } from "react-icons/hi"
 import { trekImages } from '../../data/images'
+import { request } from '../../api'
 
 const Main = ({ filters }) => {
   const [treks, setTreks] = useState([])
@@ -14,28 +15,32 @@ const Main = ({ filters }) => {
     const params = new URLSearchParams()
     if (filters.query) params.append('query', filters.query)
     if (filters.maxPrice < 25000) params.append('maxPrice', filters.maxPrice)
+    // A chosen travel date keeps only treks that are in season that month.
+    if (filters.date) params.append('month', Number(filters.date.slice(5, 7)))
 
+    let cancelled = false
     setLoading(true)
     setError(null)
 
-    fetch(`/api/treks?${params.toString()}`)
-      .then(res => {
-        if (!res.ok) throw new Error('Failed to fetch treks')
-        return res.json()
-      })
-      .then(data => {
-        setTreks(data)
-        setLoading(false)
+    request(`/api/treks?${params.toString()}`)
+      .then(({ ok, data }) => {
+        if (!ok || !Array.isArray(data)) throw new Error('Failed to fetch treks')
+        if (!cancelled) setTreks(data)
       })
       .catch(err => {
-        setError(err.message)
-        setLoading(false)
+        if (!cancelled) setError(err.message)
       })
-  }, [filters.query, filters.maxPrice])
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
+
+    // Ignore responses that arrive after the filters have changed again.
+    return () => { cancelled = true }
+  }, [filters.query, filters.maxPrice, filters.date])
 
   if (loading) {
     return (
-      <section className="main container section">
+      <section id="treks" className="main container section">
         <div className="secTitle"><h3 className="title">Loading treks...</h3></div>
       </section>
     )
@@ -43,14 +48,14 @@ const Main = ({ filters }) => {
 
   if (error) {
     return (
-      <section className="main container section">
+      <section id="treks" className="main container section">
         <div className="secTitle"><h3 className="title">Could not load treks. Is the server running?</h3></div>
       </section>
     )
   }
 
   return (
-    <section className="main container section">
+    <section id="treks" className="main container section">
       <div className="secTitle">
         <h3 className="title">Most visited destinations</h3>
       </div>
@@ -76,7 +81,7 @@ const Main = ({ filters }) => {
                 </span>
                 <div className="fees flex">
                   <div className="grade">
-                    <span>{trek.grade}<small>+1</small></span>
+                    <span>{trek.grade}</span>
                   </div>
                   <div className="price">
                     <h5>{trek.feesDisplay}</h5>

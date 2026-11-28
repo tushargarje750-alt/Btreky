@@ -121,6 +121,9 @@
             }
 
             .searchOptions{
+                border: none;
+                font: inherit;
+                color: inherit;
                 position: absolute;
                 background: var(--gradientColor);
                 width: max-content;
@@ -133,8 +136,13 @@
                 justify-content: center;
                 cursor: pointer;
 
-                &:hover{
+                &:hover:not(:disabled){
                     background: var(--PrimaryColor);
+                }
+
+                &:disabled{
+                    cursor: default;
+                    opacity: .75;
                 }
 
                 .icon{

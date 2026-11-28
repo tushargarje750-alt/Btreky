@@ -9,10 +9,14 @@ import { SiTripadvisor } from 'react-icons/si'
 import { BsListTask } from 'react-icons/bs'
 import { TbApps } from 'react-icons/tb'
 
+const DEFAULT_FILTERS = { query: '', date: '', maxPrice: 25000 }
+
 const Home = ({ filters, setFilters }) => {
   const handleSearch = (e) => setFilters(prev => ({ ...prev, query: e.target.value }))
   const handleDate = (e) => setFilters(prev => ({ ...prev, date: e.target.value }))
   const handlePrice = (e) => setFilters(prev => ({ ...prev, maxPrice: Number(e.target.value) }))
+  const resetFilters = () => setFilters(DEFAULT_FILTERS)
+  const hasFilters = filters.query || filters.date || filters.maxPrice < DEFAULT_FILTERS.maxPrice
 
   return (
     <section className='home'>
@@ -40,7 +44,7 @@ const Home = ({ filters, setFilters }) => {
           </div>
 
           <div className="dateInput">
-            <label>Select your date:</label>
+            <label>Travel date (shows treks in season):</label>
             <div className="input flex">
               <input type="date" value={filters.date} onChange={handleDate} />
             </div>
@@ -61,10 +65,15 @@ const Home = ({ filters, setFilters }) => {
             </div>
           </div>
 
-          <div className="searchOptions flex">
+          <button
+            type="button"
+            className="searchOptions flex"
+            onClick={resetFilters}
+            disabled={!hasFilters}
+          >
             <HiFilter className="icon" />
-            <span>MORE FILTERS</span>
-          </div>
+            <span>RESET FILTERS</span>
+          </button>
         </div>
 
         <div className="homeFooterIcons flex">

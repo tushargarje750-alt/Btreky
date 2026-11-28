@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useAuth } from '../../context/AuthContext'
+import { request, errorMessage } from '../../api'
 import './reviewSection.scss'
 
 const Stars = ({ value, onClick, interactive = false }) => (
@@ -16,23 +17,41 @@ const Stars = ({ value, onClick, interactive = false }) => (
   </div>
 )
 
-const ReviewSection = ({ trekId }) => {
-  const { user, token } = useAuth()
+const ReviewSection = ({ trekId, bookingVersion }) => {
+  const { user, authFetch, openAuth } = useAuth()
   const [data, setData] = useState({ reviews: [], averageRating: null, totalReviews: 0 })
   const [form, setForm] = useState({ rating: 0, comment: '' })
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState(false)
+  const [hasBooked, setHasBooked] = useState(false)
 
-  const fetchReviews = () => {
-    fetch(`/api/reviews/trek/${trekId}`)
-      .then(res => res.json())
-      .then(d => { setData(d); setLoading(false) })
-      .catch(() => setLoading(false))
-  }
+  const fetchReviews = useCallback(async () => {
+    try {
+      const { ok, data: d } = await request(`/api/reviews/trek/${trekId}`)
+      if (ok && d && Array.isArray(d.reviews)) setData(d)
+    } catch {
+      // keep whatever we already show
+    } finally {
+      setLoading(false)
+    }
+  }, [trekId])
 
-  useEffect(() => { fetchReviews() }, [trekId])
+  useEffect(() => { fetchReviews() }, [fetchReviews])
+
+  // Only travellers with a booking for this trek can review it.
+  useEffect(() => {
+    if (!user) { setHasBooked(false); return }
+    let cancelled = false
+    authFetch('/api/bookings/my')
+      .then(({ ok, data: bookings }) => {
+        if (cancelled || !ok || !Array.isArray(bookings)) return
+        setHasBooked(bookings.some(b => b.trek?._id === trekId && b.status === 'confirmed'))
+      })
+      .catch(() => {})
+    return () => { cancelled = true }
+  }, [user, trekId, authFetch, bookingVersion])
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -40,33 +59,42 @@ const ReviewSection = ({ trekId }) => {
     setError('')
     setSubmitting(true)
 
-    const res = await fetch('/api/reviews', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ trekId, rating: form.rating, comment: form.comment }),
-    })
-    const resData = await res.json()
+    try {
+      const { ok, data: resData } = await authFetch('/api/reviews', {
+        method: 'POST',
+        body: { trekId, rating: form.rating, comment: form.comment },
+      })
 
-    if (!res.ok) {
-      setError(resData.message)
-    } else {
-      setSuccess(true)
-      setForm({ rating: 0, comment: '' })
-      fetchReviews()
+      if (!ok) {
+        setError(errorMessage(resData, 'Could not post your review'))
+      } else {
+        setSuccess(true)
+        setForm({ rating: 0, comment: '' })
+        fetchReviews()
+      }
+    } catch {
+      setError('Could not connect to server')
+    } finally {
+      setSubmitting(false)
     }
-    setSubmitting(false)
   }
 
   const handleDelete = async (reviewId) => {
-    await fetch(`/api/reviews/${reviewId}`, {
-      method: 'DELETE',
-      headers: { Authorization: `Bearer ${token}` },
-    })
-    fetchReviews()
-    setSuccess(false)
+    if (!window.confirm('Delete your review?')) return
+    try {
+      const { ok, data: resData } = await authFetch(`/api/reviews/${reviewId}`, { method: 'DELETE' })
+      if (!ok) {
+        setError(errorMessage(resData, 'Could not delete your review'))
+        return
+      }
+      setSuccess(false)
+      fetchReviews()
+    } catch {
+      setError('Could not connect to server')
+    }
   }
 
-  const alreadyReviewed = data.reviews.some(r => r.user._id === user?.id)
+  const alreadyReviewed = data.reviews.some(r => r.user?._id === user?.id)
 
   return (
     <div className="reviewSection">
@@ -76,12 +104,12 @@ const ReviewSection = ({ trekId }) => {
           <div className="avgRating">
             <Stars value={Math.round(data.averageRating)} />
             <span className="avgNum">{data.averageRating}</span>
-            <span className="totalNum">({data.totalReviews} reviews)</span>
+            <span className="totalNum">({data.totalReviews} {data.totalReviews === 1 ? 'review' : 'reviews'})</span>
           </div>
         )}
       </div>
 
-      {user && !alreadyReviewed && !success && (
+      {user && hasBooked && !alreadyReviewed && !success && (
         <form className="reviewForm" onSubmit={handleSubmit}>
           <h3>Leave a Review</h3>
           <div className="ratingPicker">
@@ -103,8 +131,21 @@ const ReviewSection = ({ trekId }) => {
         </form>
       )}
 
+      {error && !(user && hasBooked && !alreadyReviewed && !success) && (
+        <p className="reviewError">{error}</p>
+      )}
+
+      {user && !hasBooked && !alreadyReviewed && (
+        <p className="loginPrompt">Book this trek to leave a review.</p>
+      )}
+
       {!user && (
-        <p className="loginPrompt">Login to leave a review.</p>
+        <p className="loginPrompt">
+          <button type="button" className="linkBtn" onClick={() => openAuth('Log in to leave a review.')}>
+            Log in
+          </button>{' '}
+          to leave a review.
+        </p>
       )}
 
       {loading ? (
@@ -117,9 +158,9 @@ const ReviewSection = ({ trekId }) => {
             <div key={review._id} className="reviewCard">
               <div className="reviewTop">
                 <div className="reviewer">
-                  <div className="avatar">{review.user.name[0].toUpperCase()}</div>
+                  <div className="avatar">{(review.user?.name || '?')[0].toUpperCase()}</div>
                   <div>
-                    <strong>{review.user.name}</strong>
+                    <strong>{review.user?.name || 'Former user'}</strong>
                     <span className="reviewDate">
                       {new Date(review.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </span>
@@ -127,7 +168,7 @@ const ReviewSection = ({ trekId }) => {
                 </div>
                 <div className="reviewRight">
                   <Stars value={review.rating} />
-                  {user?.id === review.user._id && (
+                  {user && user.id === review.user?._id && (
                     <button className="deleteBtn" onClick={() => handleDelete(review._id)}>Delete</button>
                   )}
                 </div>

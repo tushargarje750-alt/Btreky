@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { useAuth } from '../../context/AuthContext'
+import { request, errorMessage } from '../../api'
+import { IS_DEMO, DEMO_ACCOUNTS } from '../../demo/config'
 import './auth.scss'
 
-const Auth = ({ onClose }) => {
+const Auth = ({ onClose, notice }) => {
   const [tab, setTab] = useState('login')
   const [form, setForm] = useState({ name: '', email: '', password: '' })
   const [error, setError] = useState('')
@@ -23,15 +25,10 @@ const Auth = ({ onClose }) => {
       : { name: form.name, email: form.email, password: form.password }
 
     try {
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      })
-      const data = await res.json()
+      const { ok, data } = await request(endpoint, { method: 'POST', body })
 
-      if (!res.ok) {
-        setError(data.message || 'Something went wrong')
+      if (!ok || !data?.token) {
+        setError(errorMessage(data))
       } else {
         login(data.user, data.token)
         onClose()
@@ -62,6 +59,27 @@ const Auth = ({ onClose }) => {
             Sign Up
           </button>
         </div>
+
+        {notice && <p className="authNotice">{notice}</p>}
+
+        {IS_DEMO && tab === 'login' && (
+          <div className="demoHint">
+            <p>Demo accounts (they only exist in your browser):</p>
+            {DEMO_ACCOUNTS.map(account => (
+              <div className="demoAccount" key={account.email}>
+                <span>
+                  {account.label}: <code>{account.email}</code> / <code>{account.password}</code>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setForm(prev => ({ ...prev, email: account.email, password: account.password }))}
+                >
+                  Use
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className="authForm">
           {tab === 'register' && (

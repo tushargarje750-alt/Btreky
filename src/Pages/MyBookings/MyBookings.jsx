@@ -2,34 +2,63 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { trekImages } from '../../data/images'
+import { errorMessage, formatTrekDate, todayLocal } from '../../api'
+import { IS_DEMO, demoAsset } from '../../demo/config'
 import { HiOutlineLocationMarker, HiOutlineClock, HiOutlineUsers } from 'react-icons/hi'
 import './myBookings.scss'
 
+const isUpcoming = booking => booking.date.slice(0, 10) >= todayLocal()
+
 const MyBookings = () => {
-  const { token, user } = useAuth()
+  const { token, user, authFetch, openAuth } = useAuth()
   const navigate = useNavigate()
   const [bookings, setBookings] = useState([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [cancellingId, setCancellingId] = useState(null)
 
   useEffect(() => {
-    if (!token) { navigate('/'); return }
+    if (!token) {
+      openAuth('Log in to see your bookings.')
+      navigate('/')
+      return
+    }
 
-    fetch('/api/bookings/my', {
-      headers: { Authorization: `Bearer ${token}` },
-    })
-      .then(res => res.json())
-      .then(data => { setBookings(data.filter(b => b.trek)); setLoading(false) })
-      .catch(() => setLoading(false))
-  }, [token, navigate])
+    let cancelled = false
+    authFetch('/api/bookings/my')
+      .then(({ ok, data }) => {
+        if (cancelled) return
+        if (ok && Array.isArray(data)) {
+          // Bookings whose trek was deleted have no trek to show.
+          setBookings(data.filter(b => b.trek))
+        } else {
+          setError(errorMessage(data, 'Could not load your bookings'))
+        }
+      })
+      .catch(() => { if (!cancelled) setError('Could not connect to server') })
+      .finally(() => { if (!cancelled) setLoading(false) })
+
+    return () => { cancelled = true }
+  }, [token, authFetch, openAuth, navigate])
 
   const handleCancel = async (bookingId) => {
-    await fetch(`/api/bookings/${bookingId}`, {
-      method: 'DELETE',
-      headers: { Authorization: `Bearer ${token}` },
-    })
-    setBookings(prev =>
-      prev.map(b => b._id === bookingId ? { ...b, status: 'cancelled' } : b)
-    )
+    if (!window.confirm('Cancel this booking?')) return
+    setError('')
+    setCancellingId(bookingId)
+    try {
+      const { ok, data } = await authFetch(`/api/bookings/${bookingId}`, { method: 'DELETE' })
+      if (ok) {
+        setBookings(prev =>
+          prev.map(b => b._id === bookingId ? { ...b, status: 'cancelled' } : b)
+        )
+      } else {
+        setError(errorMessage(data, 'Could not cancel this booking'))
+      }
+    } catch {
+      setError('Could not connect to server')
+    } finally {
+      setCancellingId(null)
+    }
   }
 
   if (loading) {
@@ -47,7 +76,20 @@ const MyBookings = () => {
         <p>Welcome back, <strong>{user?.name}</strong></p>
       </div>
 
-      {bookings.length === 0 ? (
+      {error && <p className="bookingsError">{error}</p>}
+
+      {IS_DEMO && (
+        <div className="demoEmails">
+          <p>
+            BTreky emails a reminder 2 days and 12 hours before each booked trek. The demo can't send
+            email, but here is what travellers receive:
+          </p>
+          <a href={demoAsset('demo-emails/reminder-2days.html')} target="_blank" rel="noreferrer">2-day reminder</a>
+          <a href={demoAsset('demo-emails/reminder-12hours.html')} target="_blank" rel="noreferrer">12-hour reminder</a>
+        </div>
+      )}
+
+      {bookings.length === 0 && !error ? (
         <div className="emptyState">
           <p>You have no bookings yet.</p>
           <button className="btn" onClick={() => navigate('/')}>
@@ -73,9 +115,7 @@ const MyBookings = () => {
                 <div className="bookingMeta">
                   <span className="flex">
                     <HiOutlineClock className="icon" />
-                    {new Date(booking.date).toLocaleDateString('en-IN', {
-                      day: 'numeric', month: 'long', year: 'numeric'
-                    })}
+                    {formatTrekDate(booking.date)}
                   </span>
                   <span className="flex">
                     <HiOutlineUsers className="icon" />
@@ -84,13 +124,14 @@ const MyBookings = () => {
                 </div>
 
                 <div className="bookingFooter">
-                  <span className="total">Rs.{booking.totalAmount.toLocaleString()}</span>
-                  {booking.status === 'confirmed' && (
+                  <span className="total">Rs.{booking.totalAmount.toLocaleString('en-IN')}</span>
+                  {booking.status === 'confirmed' && isUpcoming(booking) && (
                     <button
                       className="cancelBtn"
                       onClick={() => handleCancel(booking._id)}
+                      disabled={cancellingId === booking._id}
                     >
-                      Cancel
+                      {cancellingId === booking._id ? 'Cancelling...' : 'Cancel'}
                     </button>
                   )}
                 </div>

@@ -273,3 +273,13 @@
     .trekFormModal .trekForm .formGrid { grid-template-columns: 1fr; }
   }
 }
+
+.adminError {
+  background: #fff0f0;
+  border-left: 4px solid #e53e3e;
+  border-radius: 0 6px 6px 0;
+  color: #9b2c2c;
+  font-size: 0.9rem;
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.9rem;
+}
