@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { HiOutlineLocationMarker, HiArrowLeft } from 'react-icons/hi'
 import { trekImages } from '../../data/images'
 import { useAuth } from '../../context/AuthContext'
+import { request } from '../../api'
 import BookingModal from '../../Components/BookingModal/BookingModal'
 import ReviewSection from '../../Components/ReviewSection/ReviewSection'
 import PackingList from '../../Components/PackingList/PackingList'
@@ -11,7 +12,7 @@ import './trekDetail.scss'
 const TrekDetail = () => {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { user } = useAuth()
+  const { user, openAuth } = useAuth()
   const [trek, setTrek] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -19,18 +20,22 @@ const TrekDetail = () => {
   const [bookingSuccess, setBookingSuccess] = useState(false)
 
   useEffect(() => {
-    fetch(`/api/treks/${id}`)
-      .then(res => {
-        if (!res.ok) throw new Error('Trek not found')
-        return res.json()
+    let cancelled = false
+    setLoading(true)
+    setError(null)
+    request(`/api/treks/${id}`)
+      .then(({ ok, data }) => {
+        if (!ok || !data) throw new Error('Trek not found')
+        if (!cancelled) setTrek(data)
       })
-      .then(data => { setTrek(data); setLoading(false) })
-      .catch(err => { setError(err.message); setLoading(false) })
+      .catch(err => { if (!cancelled) setError(err.message) })
+      .finally(() => { if (!cancelled) setLoading(false) })
+    return () => { cancelled = true }
   }, [id])
 
   const handleBookClick = () => {
     if (!user) {
-      navigate('/?login=true')
+      openAuth('Log in or sign up to book this trek.')
     } else {
       setShowBooking(true)
     }
@@ -134,7 +139,7 @@ const TrekDetail = () => {
             </button>
           )}
 
-          <ReviewSection trekId={trek._id} />
+          <ReviewSection trekId={trek._id} bookingVersion={bookingSuccess} />
         </div>
       </div>
 

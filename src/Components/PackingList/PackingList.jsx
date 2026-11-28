@@ -1,29 +1,28 @@
 import { useState } from 'react'
+import { useAuth } from '../../context/AuthContext'
+import { errorMessage } from '../../api'
 import './packingList.scss'
 
 const PackingList = ({ trek }) => {
+  const { user, authFetch, openAuth } = useAuth()
   const [loading, setLoading] = useState(false)
   const [packingData, setPackingData] = useState(null)
   const [error, setError] = useState(null)
   const [checked, setChecked] = useState({})
 
   const generate = async () => {
+    if (!user) {
+      openAuth('Log in to generate an AI packing list.')
+      return
+    }
     setLoading(true)
     setError(null)
     try {
-      const res = await fetch('/api/ai/packing-list', {
+      const { ok, data } = await authFetch('/api/ai/packing-list', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          trekName: trek.destTitle,
-          grade: trek.grade,
-          maxAltitude: trek.maxAltitude,
-          duration: trek.duration,
-          bestSeason: trek.bestSeason,
-        }),
+        body: { trekId: trek._id },
       })
-      const data = await res.json()
-      if (!res.ok) throw new Error(data.error || 'Failed to generate list')
+      if (!ok || !Array.isArray(data?.categories)) throw new Error(errorMessage(data, 'Failed to generate list'))
       setPackingData(data)
       setChecked({})
     } catch (err) {
@@ -55,9 +54,9 @@ const PackingList = ({ trek }) => {
         )}
       </div>
 
-      {!packingData && !loading && (
+      {!packingData && !loading && !error && (
         <button className="btn generateBtn" onClick={generate}>
-          ✨ Generate My Packing List
+          {user ? '✨ Generate My Packing List' : 'Log in to generate a packing list'}
         </button>
       )}
 

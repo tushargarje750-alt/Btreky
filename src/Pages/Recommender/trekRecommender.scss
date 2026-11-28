@@ -135,6 +135,15 @@
     }
   }
 
+  .optionBtn.selected {
+    border-color: var(--PrimaryColor);
+  }
+
+  .showMatchBtn {
+    display: block;
+    margin: 1.5rem auto 0;
+  }
+
   .backStepBtn {
     margin-top: 1.5rem;
     background: none;

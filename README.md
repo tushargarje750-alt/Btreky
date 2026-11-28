@@ -2,10 +2,13 @@
 
 A full-stack **Trek Booking Web Application** for discovering, booking, and managing trekking expeditions across India. BTreky combines a modern React frontend with a Node.js/Express backend, MongoDB database, and AI-powered features via the Groq LLM API.
 
+**[Try the live demo →](https://tushargarje750-alt.github.io/Btreky/)** The real app running entirely in your browser. Sign in with the demo accounts shown on the login form, book a trek, leave a review, ask the AI recommender, or open the admin dashboard. See [Live Demo](#live-demo) for how it works.
+
 ---
 
 ## Table of Contents
 
+- [Live Demo](#live-demo)
 - [Features](#features)
 - [Tech Stack](#tech-stack)
 - [Project Structure](#project-structure)
@@ -20,23 +23,55 @@ A full-stack **Trek Booking Web Application** for discovering, booking, and mana
 - [Email Reminders](#email-reminders)
 - [Admin Panel](#admin-panel)
 - [Database Seeding](#database-seeding)
+- [Tests](#tests)
+- [Deployment](#deployment)
 - [Screenshots](#screenshots)
+
+---
+
+## Live Demo
+
+**https://tushargarje750-alt.github.io/Btreky/**
+
+The demo is the same React app, built with `REACT_APP_DEMO=true` and published to GitHub Pages by [`.github/workflows/deploy-demo.yml`](.github/workflows/deploy-demo.yml) on every push to `master`. It needs no server, database, or API keys:
+
+- **API calls are answered in the browser** by [`src/demo/demoApi.js`](src/demo/demoApi.js), which mirrors the real API's routes, validation rules, and responses. Accounts, bookings, reviews, and trek edits are saved in the visitor's `localStorage`; **Reset demo** in the bottom bar clears them.
+- **Two demo accounts** are built in: a traveller (`demo@btreky.app` / `demo1234`) and an admin (`admin@btreky.app` / `admin1234`). They exist only in the visitor's browser.
+- **AI answers were generated ahead of time with Groq**, using the same prompts and code as the live API: one recommendation for each of the 192 quiz answer combinations, and one packing list per trek.
+- **Reminder emails can't be sent from a browser**, so My Bookings links to the two emails rendered for a sample booking.
+- The demo uses hash URLs (`/#/trek/…`) because GitHub Pages can't send every path to `index.html`.
+
+To run the demo locally:
+
+```bash
+npm run start:demo
+```
+
+To rebuild the demo's data after changing the treks, the recommender, or the prompts (needs `GROQ_API_KEY` in `server/.env`; AI results already in the files are reused, `--refresh` regenerates them all):
+
+```bash
+cd server
+npm run demo:data
+```
+
+This writes `src/demo/data/*.json` and `public/demo-emails/*.html`. The demo goes live once GitHub Pages is set to deploy from **GitHub Actions** (repository **Settings → Pages → Source**).
 
 ---
 
 ## Features
 
-- **Trek Discovery** — Browse a curated catalog of treks with filters for destination, date, and price range
+- **Trek Discovery** — Browse a curated catalog of treks and filter by destination, price, and travel date (the date filter shows treks that are in season that month)
 - **Detailed Trek Pages** — View full trek info: difficulty, duration, altitude, season, highlights, and Google Maps location
 - **User Authentication** — Register and login with secure JWT-based auth (7-day token expiry)
 - **Trek Booking** — Book treks with custom date and group size; auto-calculated total amount
-- **My Bookings** — View all past and upcoming bookings; cancel bookings
-- **Reviews & Ratings** — Leave 1–5 star ratings and written reviews; one review per user per trek
-- **AI Trek Recommender** — 4-step questionnaire (fitness, budget, duration, region) → Groq AI suggests the best matching trek
-- **AI Packing List Generator** — Automatically generates a detailed packing checklist based on trek difficulty, altitude, duration, and season
+- **My Bookings** — View all past and upcoming bookings; cancel upcoming bookings
+- **Reviews & Ratings** — Leave 1–5 star ratings and written reviews on treks you have booked; one review per user per trek
+- **AI Trek Recommender** — 4-step questionnaire (fitness, budget, duration, region) → the server ranks matching treks, then Groq AI picks one and explains why (signed-in users)
+- **AI Packing List Generator** — Generates a detailed packing checklist based on trek difficulty, altitude, duration, and season (signed-in users)
 - **Email Reminders** — Automated reminder emails sent 2 days and 12 hours before each booked trek
 - **Admin Dashboard** — Full CRUD for treks, platform statistics, and recent activity overview
 - **Role-Based Access** — Separate user and admin roles with protected routes and middleware
+- **Abuse Protection** — Rate limits on login/sign-up and on the AI endpoints, input validation on every write
 
 ---
 
@@ -59,7 +94,7 @@ A full-stack **Trek Booking Web Application** for discovering, booking, and mana
 | Mongoose | 8.3.4 | MongoDB ODM |
 | JSON Web Token | 9.0.2 | Authentication |
 | bcryptjs | 2.4.3 | Password hashing |
-| Groq SDK | 1.2.1 | AI API (LLaMA 3.1 8B) |
+| Groq SDK | 1.2.1 | AI API (gpt-oss-20b by default) |
 | Nodemailer | 8.0.11 | Email service |
 | node-cron | 4.2.1 | Scheduled tasks |
 | dotenv | 16.4.5 | Environment config |
@@ -74,11 +109,16 @@ A full-stack **Trek Booking Web Application** for discovering, booking, and mana
 
 ```
 btreky/
+├── .github/workflows/
+│   ├── ci.yml                      # Server tests + frontend builds on every push and PR
+│   └── deploy-demo.yml             # Publishes the live demo to GitHub Pages
 ├── public/
-│   └── index.html                  # HTML entry point
+│   ├── index.html                  # HTML entry point
+│   └── demo-emails/                # Reminder email previews used by the demo
 ├── src/                            # React frontend
 │   ├── index.js                    # React DOM render
 │   ├── App.js                      # Main app + routing
+│   ├── api.js                      # API base URL, fetch helper, date helpers
 │   ├── app.css
 │   ├── Assets/                     # Images and videos
 │   ├── Components/
@@ -96,17 +136,25 @@ btreky/
 │   │   ├── Recommender/            # AI recommender
 │   │   └── TrekDetail/             # Single trek page
 │   ├── context/
-│   │   └── AuthContext.jsx         # Auth state (user, token, login/logout)
-│   └── data/
-│       ├── images.js               # Image key mappings
-│       └── treks.js                # Static trek data
+│   │   └── AuthContext.jsx         # Auth state, login modal, authFetch (logs out on 401)
+│   ├── data/
+│   │   └── images.js               # Image key mappings
+│   └── demo/                       # Demo build only
+│       ├── demoApi.js              # In-browser stand-in for the API
+│       ├── DemoBanner.jsx          # "Live demo" bar with Reset
+│       ├── config.js               # Demo flag and demo accounts
+│       └── data/                   # Treks, recommendations, packing lists (generated)
 ├── server/                         # Express backend
 │   ├── index.js                    # Server entry point (port 5000)
 │   ├── .env                        # Environment variables (not committed)
 │   ├── .gitignore
+│   ├── data/
+│   │   └── treks.js                # Trek catalogue (used by the seed and the demo)
 │   ├── middleware/
 │   │   ├── auth.js                 # JWT verification
-│   │   └── adminAuth.js            # Admin role check
+│   │   ├── adminAuth.js            # Admin role check
+│   │   ├── rateLimit.js            # In-memory rate limiter
+│   │   └── validateId.js           # 404 for malformed MongoDB ids
 │   ├── models/
 │   │   ├── User.js                 # User schema
 │   │   ├── Trek.js                 # Trek schema
@@ -119,10 +167,19 @@ btreky/
 │   │   ├── reviews.js              # Review CRUD
 │   │   ├── admin.js                # Admin-only operations
 │   │   └── ai.js                   # AI recommend & packing list
+│   ├── scripts/
+│   │   └── exportDemoData.js       # Builds the demo's data files (npm run demo:data)
 │   ├── services/
+│   │   ├── ai.js                   # Groq prompts shared by the API and the demo export
 │   │   └── reminderService.js      # Cron-based email reminders
+│   ├── utils/
+│   │   ├── recommend.js            # Rule-based trek ranking for the recommender
+│   │   ├── season.js               # Reads "October – March" style seasons
+│   │   └── text.js                 # Regex escaping, string checks
+│   ├── test/                       # Unit tests (node --test)
 │   ├── seed.js                     # Seed trek data
-│   └── seedAdmin.js                # Seed admin user
+│   ├── seedAdmin.js                # Create the admin user from .env
+│   └── testReminder.js             # Send sample reminder emails
 ├── package.json                    # Frontend dependencies
 └── README.md
 ```
@@ -165,9 +222,9 @@ btreky/
    npm run seed
    ```
 
-6. (Optional) Create an admin user:
+6. (Optional) Create an admin user. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`, then run:
    ```bash
-   node seedAdmin.js
+   npm run seed:admin
    ```
 
 7. Start the development server:
@@ -204,6 +261,10 @@ PORT=5000
 GROQ_API_KEY=your_groq_api_key
 EMAIL_USER=your_gmail_address
 EMAIL_PASS=your_gmail_app_password
+CLIENT_ORIGIN=http://localhost:3000
+TRUST_PROXY=
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=your_admin_password
 ```
 
 | Variable | Description |
@@ -211,9 +272,27 @@ EMAIL_PASS=your_gmail_app_password
 | `MONGO_URI` | MongoDB Atlas connection string |
 | `JWT_SECRET` | Secret key used to sign JWT tokens |
 | `PORT` | Port for the Express server (default: 5000) |
-| `GROQ_API_KEY` | API key from [console.groq.com](https://console.groq.com) |
+| `GROQ_API_KEY` | API key from [console.groq.com](https://console.groq.com) (free tier available). Without it the recommender still works using rule-based matching; the packing list is unavailable |
+| `GROQ_MODEL` | Optional Groq model (default `openai/gpt-oss-20b`). Change it if Groq retires the default |
 | `EMAIL_USER` | Gmail address used to send reminder emails |
 | `EMAIL_PASS` | Gmail App Password (not your regular password) |
+| `CLIENT_ORIGIN` | Comma-separated frontend origins allowed by CORS (default: `http://localhost:3000`) |
+| `TRUST_PROXY` | Set to `1` when the API runs behind a hosting proxy, so rate limits see real visitor IPs |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Admin account created by `npm run seed:admin` (password at least 10 characters) |
+
+The frontend reads one optional variable, `REACT_APP_API_URL`, at build time (see [Deployment](#deployment)).
+
+### Keeping secrets out of git
+
+Real keys and passwords go only in `server/.env`, which git ignores. Two checks back this up:
+
+- A **pre-commit hook** refuses commits that add a `.env` file, an API key, a database password, or a filled-in `GROQ_API_KEY`, `EMAIL_PASS`, `JWT_SECRET` or `ADMIN_PASSWORD`. Turn it on once per clone:
+  ```bash
+  git config core.hooksPath .githooks
+  ```
+- **CI** runs the same check ([`scripts/check-secrets.sh`](scripts/check-secrets.sh)) on every push and pull request.
+
+If a key ever does get pushed, delete it at its provider (for Groq, console.groq.com/keys) and create a new one: removing it from git does not make it safe again.
 
 > **Note:** Never commit your `.env` file. It is already listed in `server/.gitignore`.
 
@@ -227,24 +306,26 @@ EMAIL_PASS=your_gmail_app_password
 | POST | `/api/auth/register` | Register a new user | No |
 | POST | `/api/auth/login` | Login and receive JWT | No |
 
+Login and register are limited to 20 attempts per IP every 15 minutes.
+
 ### Treks — `/api/treks`
 | Method | Endpoint | Description | Auth |
 |---|---|---|---|
-| GET | `/api/treks` | List all treks (supports filters) | No |
+| GET | `/api/treks?query=&maxPrice=&month=` | List treks. `query` matches name or location, `maxPrice` is the highest fee, `month` (1–12) keeps treks in season that month | No |
 | GET | `/api/treks/:id` | Get single trek details | No |
 
 ### Bookings — `/api/bookings`
 | Method | Endpoint | Description | Auth |
 |---|---|---|---|
-| POST | `/api/bookings` | Create a new booking | Yes |
+| POST | `/api/bookings` | Create a booking: `{ trekId, date: "YYYY-MM-DD", people: 1–20 }`. Past dates are rejected | Yes |
 | GET | `/api/bookings/my` | Get logged-in user's bookings | Yes |
-| PATCH | `/api/bookings/:id/cancel` | Cancel a booking | Yes |
+| DELETE | `/api/bookings/:id` | Cancel an upcoming booking (sets its status to `cancelled`) | Yes |
 
 ### Reviews — `/api/reviews`
 | Method | Endpoint | Description | Auth |
 |---|---|---|---|
-| GET | `/api/reviews/:trekId` | Get reviews for a trek | No |
-| POST | `/api/reviews` | Post a review | Yes |
+| GET | `/api/reviews/trek/:trekId` | Get reviews and the average rating for a trek | No |
+| POST | `/api/reviews` | Post a review: `{ trekId, rating: 1–5, comment }`. Requires a confirmed booking for that trek | Yes |
 | DELETE | `/api/reviews/:id` | Delete own review | Yes |
 
 ### Admin — `/api/admin`
@@ -259,8 +340,10 @@ EMAIL_PASS=your_gmail_app_password
 ### AI — `/api/ai`
 | Method | Endpoint | Description | Auth |
 |---|---|---|---|
-| POST | `/api/ai/recommend` | Get AI trek recommendation | No |
-| POST | `/api/ai/packing-list` | Generate AI packing list | No |
+| POST | `/api/ai/recommend` | Get a trek recommendation: `{ fitnessLevel, budget, duration, region }` using the quiz's answer labels | Yes |
+| POST | `/api/ai/packing-list` | Generate a packing list: `{ trekId }` | Yes |
+
+Each signed-in user can make 10 AI requests every 10 minutes.
 
 ### Health
 | Method | Endpoint | Description |
@@ -278,25 +361,28 @@ EMAIL_PASS=your_gmail_app_password
 | `/my-bookings` | `MyBookings` | View and manage your bookings |
 | `/recommend` | `TrekRecommender` | AI-powered trek recommendation |
 | `/admin` | `AdminDashboard` | Admin-only management panel |
-| `/auth` | `Auth` | Login and registration |
+
+Login and sign-up open as a pop-up (`Auth`) from the navbar, or whenever an action needs you to be signed in.
 
 ---
 
 ## AI Features
 
-BTreky uses the **Groq API** (LLaMA 3.1 8B Instant model) to power two AI features:
+BTreky uses the **Groq API** to power two AI features. The default model is `openai/gpt-oss-20b`; set `GROQ_MODEL` in `server/.env` to use another one from your Groq account's model list. Groq's free tier is enough for development and for generating the demo's data.
 
 ### Trek Recommender
 A 4-step questionnaire collects:
 1. Fitness level (beginner / intermediate / advanced)
 2. Budget range (₹ per person)
 3. Trip duration (days)
-4. Preferred region (Himachal, Uttarakhand, Kashmir, etc.)
+4. Preferred region (Maharashtra, Himalayas, Kashmir, or any)
 
-The responses are sent to Groq AI, which analyzes all available treks and returns the best match with a personalized explanation.
+The server scores every trek against the answers (difficulty and budget count most, then duration, then region) and sends the top five to Groq AI, which picks one and writes a personalized explanation. If the AI is unavailable or returns a trek that isn't on the list, the top-scoring trek is shown with a plain explanation instead.
+
+Both AI features use Groq's structured outputs, so every answer has the fields the app needs (a numbered pick and an explanation, or all five packing-list sections). If Groq rejects an incomplete answer, the request is retried up to three times.
 
 ### Packing List Generator
-Triggered from a trek detail page. AI generates a comprehensive, categorized packing checklist tailored to the specific trek's:
+Triggered from a trek detail page (signed-in users). The server looks the trek up by id, then AI generates a comprehensive, categorized packing checklist tailored to the specific trek's:
 - Difficulty level
 - Maximum altitude
 - Duration
@@ -311,7 +397,12 @@ A `node-cron` job runs every hour to check for upcoming bookings and sends HTML 
 - **2 days before** the trek — preparation checklist and trek overview
 - **12 hours before** the trek — final reminder with essential gear checklist
 
-Reminders are sent only once per event (`reminderSent2Days` and `reminderSentFinal` flags on the Booking model).
+Reminders are sent only once per event (`reminders.twoDaysSent` and `reminders.sameDaySent` flags on the Booking model). If one email fails, the rest of the batch still goes out, and the failed one is retried the next hour while the booking is still inside its window.
+
+To send yourself both sample emails right away:
+```bash
+cd server && node testReminder.js you@example.com
+```
 
 ---
 
@@ -321,14 +412,15 @@ Access the admin dashboard at `/admin` (requires an account with `role: "admin"`
 
 **Admin capabilities:**
 - View platform stats: total treks, total users, total bookings, recent bookings
-- Create new treks with full details (title, location, difficulty, fees, duration, altitude, description, highlights, season)
+- Create new treks with full details (title, location, difficulty, fees, duration, altitude, description, highlights, season, map coordinates)
 - Edit existing trek details
 - Delete treks
 
-To create an admin user, run:
+To create an admin user, set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `server/.env`, then run:
 ```bash
-cd server && node seedAdmin.js
+cd server && npm run seed:admin
 ```
+If an account with that email already exists, it is promoted to admin and its password is left unchanged.
 
 ---
 
@@ -341,20 +433,48 @@ cd server
 npm run seed
 ```
 
-This runs `seed.js` which inserts a set of pre-configured Indian treks into MongoDB.
+This runs `seed.js`, which adds 24 Indian treks to MongoDB. Treks are matched by name, so running it again updates them in place: existing bookings and reviews keep their trek, and treks added from the admin panel are left alone.
+
+---
+
+## Tests
+
+The server has unit tests for the search, season, recommender, rate-limit, and id-validation helpers. They use Node's built-in test runner, so there is nothing extra to install:
+
+```bash
+cd server
+npm test
+```
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs these tests on Node 20 and 22 and builds both the app and the demo with `CI=true` (lint warnings fail the build) on every push and pull request.
+
+---
+
+## Deployment
+
+The [live demo](#live-demo) needs no hosting beyond GitHub Pages. To run the full app with a real database, AI, and emails, one common setup is the frontend on Vercel or Netlify and the API on Render or Railway, with MongoDB Atlas.
+
+**API**
+- Root directory: `server`, start command: `npm start`
+- Set the variables from [Environment Variables](#environment-variables), with `CLIENT_ORIGIN` set to your frontend URL (for example `https://btreky.vercel.app`) and `TRUST_PROXY=1`
+- In MongoDB Atlas, allow connections from your API host
+
+**Frontend**
+- Build command: `npm run build`, output directory: `build`
+- Set `REACT_APP_API_URL` to your API URL (for example `https://btreky-api.onrender.com`)
+- Add a rewrite from `/*` to `/index.html` so routes like `/trek/:id` work on refresh
 
 ---
 
 ## Screenshots
 
-> Add screenshots here after deploying or running locally.
+From the [live demo](https://tushargarje750-alt.github.io/Btreky/).
 
-| Page | Preview |
+| Home and search | AI packing list |
 |---|---|
-| Home | *(coming soon)* |
-| Trek Detail | *(coming soon)* |
-| AI Recommender | *(coming soon)* |
-| Admin Dashboard | *(coming soon)* |
+| ![Home page with destination search, travel date and price filters](docs/screenshots/home.jpg) | ![AI packing list for Roopkund Trek with five categories and a progress bar](docs/screenshots/packing-list.jpg) |
+| **AI trek recommender** | **Admin dashboard** |
+| ![AI recommender suggesting Kedarkantha Trek with a personalised explanation](docs/screenshots/recommender.jpg) | ![Admin dashboard with platform stats and recent bookings](docs/screenshots/admin.jpg) |
 
 ---
 

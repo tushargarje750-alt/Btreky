@@ -143,3 +143,12 @@
     grid-template-columns: 200px 1fr;
   }
 }
+
+.bookingsError {
+  background: #fff0f0;
+  border-left: 4px solid #e53e3e;
+  border-radius: 0 6px 6px 0;
+  color: #9b2c2c;
+  margin-bottom: 1.5rem;
+  padding: 0.75rem 1rem;
+}

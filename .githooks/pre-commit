@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Blocks commits that contain a .env file or something that looks like a secret.
+# Enable once per clone with:  git config core.hooksPath .githooks
+exec "$(git rev-parse --show-toplevel)/scripts/check-secrets.sh" --staged
