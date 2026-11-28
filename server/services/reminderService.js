@@ -13,17 +13,22 @@ const createTransporter = () => {
   })
 }
 
+// Booking dates are stored as UTC midnight of the chosen day.
 const formatDate = date =>
   new Date(date).toLocaleDateString('en-IN', {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
     year: 'numeric',
+    timeZone: 'UTC',
   })
+
+const escapeHtml = text =>
+  String(text).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 
 const buildEmail = (booking, type) => {
   const { trek, user } = booking
-  const firstName = user.name.split(' ')[0]
+  const firstName = escapeHtml(user.name.split(' ')[0])
   const isEarly = type === '2days'
 
   const subject = isEarly
@@ -121,78 +126,63 @@ const buildEmail = (booking, type) => {
   return { subject, html }
 }
 
+// Sends one kind of reminder to every booking whose trek date falls in the
+// window. Each booking is handled on its own, so one failed email doesn't
+// stop the rest of the batch; a failed one is retried next hour while the
+// booking is still inside the window.
+const sendBatch = async (transporter, { type, flag, fromHours, toHours, label }) => {
+  const now = Date.now()
+  const bookings = await Booking.find({
+    date: { $gte: new Date(now + fromHours * 3600 * 1000), $lte: new Date(now + toHours * 3600 * 1000) },
+    status: 'confirmed',
+    [`reminders.${flag}`]: false,
+  })
+    .populate('user', 'name email')
+    .populate('trek', 'destTitle location grade duration feesDisplay')
+
+  let sent = 0
+  for (const booking of bookings) {
+    if (!booking.user?.email || !booking.trek) continue
+    try {
+      const { subject, html } = buildEmail(booking, type)
+      await transporter.sendMail({
+        from: `"BTreky 🏔️" <${process.env.EMAIL_USER}>`,
+        to: booking.user.email,
+        subject,
+        html,
+      })
+      await Booking.findByIdAndUpdate(booking._id, { [`reminders.${flag}`]: true })
+      console.log(`[Reminder] ${label} sent → booking ${booking._id} | ${booking.trek.destTitle}`)
+      sent++
+    } catch (err) {
+      console.error(`[Reminder] ${label} failed for booking ${booking._id}:`, err.message)
+    }
+  }
+  return sent
+}
+
+const runReminders = async () => {
+  const transporter = createTransporter()
+  if (!transporter) {
+    console.warn('[Reminder] Skipping — EMAIL_USER / EMAIL_PASS not set in .env')
+    return
+  }
+
+  try {
+    // 2-day window: 47–49 hours from now. 12-hour window: 11–15 hours from now.
+    const sent =
+      (await sendBatch(transporter, { type: '2days', flag: 'twoDaysSent', fromHours: 47, toHours: 49, label: '2-day' })) +
+      (await sendBatch(transporter, { type: '12hours', flag: 'sameDaySent', fromHours: 11, toHours: 15, label: '12-hr' }))
+    if (sent > 0) console.log(`[Reminder] ${sent} email(s) sent this hour`)
+  } catch (err) {
+    console.error('[Reminder] Error:', err.message)
+  }
+}
+
 const startReminderService = () => {
   // Run at the top of every hour
-  cron.schedule('0 * * * *', async () => {
-    const transporter = createTransporter()
-    if (!transporter) {
-      console.warn('[Reminder] Skipping — EMAIL_USER / EMAIL_PASS not set in .env')
-      return
-    }
-
-    const now = new Date()
-    let sent = 0
-
-    try {
-      // 2-day window: 47–49 hours from now
-      const twoDayMin = new Date(now.getTime() + 47 * 3600 * 1000)
-      const twoDayMax = new Date(now.getTime() + 49 * 3600 * 1000)
-
-      const twoDayBookings = await Booking.find({
-        date: { $gte: twoDayMin, $lte: twoDayMax },
-        status: 'confirmed',
-        'reminders.twoDaysSent': false,
-      })
-        .populate('user', 'name email')
-        .populate('trek', 'destTitle location grade duration feesDisplay')
-
-      for (const booking of twoDayBookings) {
-        if (!booking.user?.email || !booking.trek) continue
-        const { subject, html } = buildEmail(booking, '2days')
-        await transporter.sendMail({
-          from: `"BTreky 🏔️" <${process.env.EMAIL_USER}>`,
-          to: booking.user.email,
-          subject,
-          html,
-        })
-        await Booking.findByIdAndUpdate(booking._id, { 'reminders.twoDaysSent': true })
-        console.log(`[Reminder] 2-day sent → ${booking.user.email} | ${booking.trek.destTitle}`)
-        sent++
-      }
-
-      // 12-hour window: 11–15 hours from now
-      const hrMin = new Date(now.getTime() + 11 * 3600 * 1000)
-      const hrMax = new Date(now.getTime() + 15 * 3600 * 1000)
-
-      const sameDayBookings = await Booking.find({
-        date: { $gte: hrMin, $lte: hrMax },
-        status: 'confirmed',
-        'reminders.sameDaySent': false,
-      })
-        .populate('user', 'name email')
-        .populate('trek', 'destTitle location grade duration feesDisplay')
-
-      for (const booking of sameDayBookings) {
-        if (!booking.user?.email || !booking.trek) continue
-        const { subject, html } = buildEmail(booking, '12hours')
-        await transporter.sendMail({
-          from: `"BTreky 🏔️" <${process.env.EMAIL_USER}>`,
-          to: booking.user.email,
-          subject,
-          html,
-        })
-        await Booking.findByIdAndUpdate(booking._id, { 'reminders.sameDaySent': true })
-        console.log(`[Reminder] 12-hr sent → ${booking.user.email} | ${booking.trek.destTitle}`)
-        sent++
-      }
-
-      if (sent > 0) console.log(`[Reminder] ${sent} email(s) sent this hour`)
-    } catch (err) {
-      console.error('[Reminder] Error:', err.message)
-    }
-  })
-
+  cron.schedule('0 * * * *', runReminders)
   console.log('[Reminder] Service active — checks every hour')
 }
 
-module.exports = { startReminderService }
+module.exports = { startReminderService, runReminders, buildEmail }

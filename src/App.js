@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { lazy, Suspense, useState } from 'react'
+import { BrowserRouter, HashRouter, Routes, Route } from 'react-router-dom'
 import './app.css'
 import { AuthProvider } from './context/AuthContext'
 import Navbar from './Components/Navbar/Navbar'
@@ -11,12 +11,18 @@ import MyBookings from './Pages/MyBookings/MyBookings'
 import AdminDashboard from './Pages/Admin/AdminDashboard'
 import TrekRecommender from './Pages/Recommender/TrekRecommender'
 
+// The GitHub Pages demo can't rewrite unknown paths to index.html, so it
+// uses hash URLs (/#/trek/…). Demo-only code is loaded only in demo builds.
+const isDemo = process.env.REACT_APP_DEMO === 'true'
+const Router = isDemo ? HashRouter : BrowserRouter
+const DemoBanner = isDemo ? lazy(() => import('./demo/DemoBanner')) : null
+
 const App = () => {
   const [filters, setFilters] = useState({ query: '', date: '', maxPrice: 25000 })
 
   return (
     <AuthProvider>
-      <BrowserRouter>
+      <Router>
         <Routes>
           <Route
             path="/"
@@ -34,7 +40,12 @@ const App = () => {
           <Route path="/admin"        element={<><Navbar /><AdminDashboard /><Footer /></>} />
           <Route path="/recommend"    element={<><Navbar /><TrekRecommender /><Footer /></>} />
         </Routes>
-      </BrowserRouter>
+        {DemoBanner && (
+          <Suspense fallback={null}>
+            <DemoBanner />
+          </Suspense>
+        )}
+      </Router>
     </AuthProvider>
   )
 }

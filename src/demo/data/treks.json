@@ -1,0 +1,717 @@
+[
+  {
+    "_id": "ac1f8718b6b3bef46b0ee0b3",
+    "imgKey": "kalavantin",
+    "destTitle": "Kalavantin Durg",
+    "location": "Maharashtra",
+    "grade": "Easy",
+    "fees": 700,
+    "feesDisplay": "Rs.700",
+    "duration": "1 Day",
+    "maxAltitude": "2,300 ft",
+    "bestSeason": "October – March",
+    "coordinates": {
+      "lat": 18.9631,
+      "lng": 73.2233
+    },
+    "description": "Kalavantin Durg is a stunning pinnacle fort located near Panvel in Maharashtra. Known for its steep rock-cut steps and breathtaking views, it offers a thrilling climb with panoramic vistas of the Western Ghats.",
+    "highlights": [
+      "Iconic rock-cut steps carved into the cliff face",
+      "Panoramic views of Prabal Fort and Matheran",
+      "Ideal beginner trek — easy day trip from Mumbai"
+    ],
+    "seasonMonths": [
+      1,
+      2,
+      3,
+      10,
+      11,
+      12
+    ]
+  },
+  {
+    "_id": "d2e8ec5bb73b01a965b7a374",
+    "imgKey": "anjaneri",
+    "destTitle": "Anjaneri Fort Trek",
+    "location": "Maharashtra",
+    "grade": "Intermediate",
+    "fees": 1500,
+    "feesDisplay": "Rs.1,500",
+    "duration": "2 Days",
+    "maxAltitude": "4,265 ft",
+    "bestSeason": "October – February",
+    "coordinates": {
+      "lat": 20.0612,
+      "lng": 73.6478
+    },
+    "description": "Located near Nashik, this scenic trek takes you to Anjaneri Fort, believed to be the birthplace of Lord Hanuman. The trail winds through dense forests and opens to a stunning plateau.",
+    "highlights": [
+      "Sacred site associated with Lord Hanuman",
+      "Dense forest trails and open plateau grasslands",
+      "Stunning panoramic views of the Nashik valley"
+    ],
+    "seasonMonths": [
+      1,
+      2,
+      10,
+      11,
+      12
+    ]
+  },
+  {
+    "_id": "ebbb810dd7205e882aafc9fb",
+    "imgKey": "gurez",
+    "destTitle": "Gurez Valley Trek",
+    "location": "Kashmir",
+    "grade": "Intermediate",
+    "fees": 7000,
+    "feesDisplay": "Rs.7,000",
+    "duration": "5 Days",
+    "maxAltitude": "11,500 ft",
+    "bestSeason": "June – September",
+    "coordinates": {
+      "lat": 34.6381,
+      "lng": 74.8469
+    },
+    "description": "A hidden gem in the Himalayas, this trek takes you through the breathtaking Gurez Valley near the Indo-Pak border. Untouched by mass tourism, it offers pristine rivers and alpine meadows.",
+    "highlights": [
+      "Remote, untouched Himalayan landscapes",
+      "Traditional Dard-Sheen tribal villages",
+      "Snow-fed rivers and lush alpine meadows"
+    ],
+    "seasonMonths": [
+      6,
+      7,
+      8,
+      9
+    ]
+  },
+  {
+    "_id": "e30b0007394e0f55c178f7db",
+    "imgKey": "everest",
+    "destTitle": "Everest Base Camp",
+    "location": "Himalayas",
+    "grade": "Hard",
+    "fees": 25000,
+    "feesDisplay": "Rs.25,000",
+    "duration": "14 Days",
+    "maxAltitude": "17,598 ft",
+    "bestSeason": "March – May, Sept – Nov",
+    "coordinates": {
+      "lat": 28.0045,
+      "lng": 86.8528
+    },
+    "description": "Walk in the footsteps of legends on the Everest Base Camp Trek, leading to the foot of the world's highest peak through Sherpa villages and ancient monasteries.",
+    "highlights": [
+      "Base camp of the world's tallest mountain",
+      "Sherpa villages and Buddhist monasteries en route",
+      "Stunning views of Lhotse, Nuptse, and Pumori"
+    ],
+    "seasonMonths": [
+      3,
+      4,
+      5,
+      9,
+      10,
+      11
+    ]
+  },
+  {
+    "_id": "312c615cde437564ad85bef2",
+    "imgKey": "rajmachi",
+    "destTitle": "Rajmachi Fort Trek",
+    "location": "Maharashtra",
+    "grade": "Easy",
+    "fees": 800,
+    "feesDisplay": "Rs.800",
+    "duration": "1 Day",
+    "maxAltitude": "2,710 ft",
+    "bestSeason": "June – February",
+    "coordinates": {
+      "lat": 18.8259,
+      "lng": 73.3814
+    },
+    "description": "Rajmachi Fort is one of the most popular treks near Mumbai and Pune. Set in the lush Sahyadri ranges, the trail passes through dense forests and offers spectacular views of twin forts Shrivardhan and Manaranjan.",
+    "highlights": [
+      "Twin forts — Shrivardhan and Manaranjan",
+      "Lush green Sahyadri forest trails",
+      "Stunning monsoon waterfall views"
+    ],
+    "seasonMonths": [
+      1,
+      2,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ]
+  },
+  {
+    "_id": "598a42f21f9d42a943b44f2e",
+    "imgKey": "harishchandragad",
+    "destTitle": "Harishchandragad Trek",
+    "location": "Maharashtra",
+    "grade": "Hard",
+    "fees": 2500,
+    "feesDisplay": "Rs.2,500",
+    "duration": "2 Days",
+    "maxAltitude": "4,671 ft",
+    "bestSeason": "October – March",
+    "coordinates": {
+      "lat": 19.3896,
+      "lng": 73.7777
+    },
+    "description": "One of the most challenging treks in Maharashtra, Harishchandragad is famous for the breathtaking Konkan Kada — a massive concave cliff offering a 180° view of the Konkan region far below.",
+    "highlights": [
+      "Konkan Kada — one of India's most dramatic overhangs",
+      "Ancient rock-cut caves and a Shiva temple",
+      "Diverse trail options from easy to very hard"
+    ],
+    "seasonMonths": [
+      1,
+      2,
+      3,
+      10,
+      11,
+      12
+    ]
+  },
+  {
+    "_id": "7b416ba8cbfd1cb5e57118d7",
+    "imgKey": "sandhan",
+    "destTitle": "Sandhan Valley Trek",
+    "location": "Maharashtra",
+    "grade": "Intermediate",
+    "fees": 1800,
+    "feesDisplay": "Rs.1,800",
+    "duration": "2 Days",
+    "maxAltitude": "3,200 ft",
+    "bestSeason": "October – March",
+    "coordinates": {
+      "lat": 19.6237,
+      "lng": 73.6898
+    },
+    "description": "Known as the \"Valley of Shadows\", Sandhan Valley is a thrilling slot canyon trek in the Sahyadris. Trekkers navigate through narrow gorges, water pools, and rappel sections for a true adventure experience.",
+    "highlights": [
+      "Dramatic narrow slot canyon formations",
+      "Rappelling and water wading sections",
+      "Overnight camping under the stars"
+    ],
+    "seasonMonths": [
+      1,
+      2,
+      3,
+      10,
+      11,
+      12
+    ]
+  },
+  {
+    "_id": "51d00847686a98951ddfac2a",
+    "imgKey": "kedarkantha",
+    "destTitle": "Kedarkantha Trek",
+    "location": "Uttarakhand",
+    "grade": "Intermediate",
+    "fees": 9500,
+    "feesDisplay": "Rs.9,500",
+    "duration": "6 Days",
+    "maxAltitude": "12,500 ft",
+    "bestSeason": "December – April",
+    "coordinates": {
+      "lat": 31.0456,
+      "lng": 78.2347
+    },
+    "description": "One of India's finest winter treks, Kedarkantha offers a perfect snow trek experience. The summit rewards trekkers with 360° views of peaks like Swargarohini, Bandarpoonch, and Black Peak.",
+    "highlights": [
+      "360° panoramic views from the summit",
+      "Beautiful snow-covered forest trails",
+      "Perfect beginner Himalayan winter trek"
+    ],
+    "seasonMonths": [
+      1,
+      2,
+      3,
+      4,
+      12
+    ]
+  },
+  {
+    "_id": "ed021053a3e9a0f68fea1ae0",
+    "imgKey": "hampta",
+    "destTitle": "Hampta Pass Trek",
+    "location": "Himachal Pradesh",
+    "grade": "Intermediate",
+    "fees": 11000,
+    "feesDisplay": "Rs.11,000",
+    "duration": "5 Days",
+    "maxAltitude": "14,100 ft",
+    "bestSeason": "June – September",
+    "coordinates": {
+      "lat": 32.2485,
+      "lng": 77.2167
+    },
+    "description": "Hampta Pass is a dramatic crossover trek from the lush green Kullu Valley to the arid moonscape of the Lahaul Valley. The contrast of landscapes makes it one of the most visually stunning treks in India.",
+    "highlights": [
+      "Dramatic shift from green valleys to lunar desert",
+      "Optional side trip to Chandratal Lake",
+      "High altitude river crossings and glaciers"
+    ],
+    "seasonMonths": [
+      6,
+      7,
+      8,
+      9
+    ]
+  },
+  {
+    "_id": "a26de87e1072f644ae8ccd23",
+    "imgKey": "valleyofflowers",
+    "destTitle": "Valley of Flowers",
+    "location": "Uttarakhand",
+    "grade": "Easy",
+    "fees": 6500,
+    "feesDisplay": "Rs.6,500",
+    "duration": "5 Days",
+    "maxAltitude": "11,483 ft",
+    "bestSeason": "July – September",
+    "coordinates": {
+      "lat": 30.7282,
+      "lng": 79.6057
+    },
+    "description": "A UNESCO World Heritage Site, the Valley of Flowers blooms with hundreds of species of alpine flowers during monsoon. This gentle trek is a paradise for nature lovers, botanists, and photographers alike.",
+    "highlights": [
+      "UNESCO World Heritage Site",
+      "Over 300 species of wildflowers in bloom",
+      "Adjacent to Hemkund Sahib Gurudwara"
+    ],
+    "seasonMonths": [
+      7,
+      8,
+      9
+    ]
+  },
+  {
+    "_id": "c5671910b2b01079ff8d32de",
+    "imgKey": "roopkund",
+    "destTitle": "Roopkund Trek",
+    "location": "Uttarakhand",
+    "grade": "Hard",
+    "fees": 14000,
+    "feesDisplay": "Rs.14,000",
+    "duration": "8 Days",
+    "maxAltitude": "15,750 ft",
+    "bestSeason": "May – June, September",
+    "coordinates": {
+      "lat": 30.2493,
+      "lng": 79.7318
+    },
+    "description": "Known as the Mystery Lake trek, Roopkund sits at 15,750 ft and contains skeletal remains visible at the bottom. Surrounded by snow-clad peaks and meadows, it is one of India's most iconic high-altitude treks.",
+    "highlights": [
+      "The mysterious skeleton lake at high altitude",
+      "Spectacular views of Trishul and Nanda Ghunti",
+      "Crossing Bedni and Ali Bugyal meadows"
+    ],
+    "seasonMonths": [
+      5,
+      6,
+      9
+    ]
+  },
+  {
+    "_id": "52b87151fe8a2ebc87713740",
+    "imgKey": "chopta",
+    "destTitle": "Chopta Tungnath Trek",
+    "location": "Uttarakhand",
+    "grade": "Easy",
+    "fees": 4500,
+    "feesDisplay": "Rs.4,500",
+    "duration": "3 Days",
+    "maxAltitude": "13,123 ft",
+    "bestSeason": "March – May, October – November",
+    "coordinates": {
+      "lat": 30.4834,
+      "lng": 79.2167
+    },
+    "description": "Often called the \"Mini Switzerland of India\", Chopta offers a short but incredibly rewarding trek to Tungnath — the world's highest Shiva temple — and Chandrashila summit with Himalayan panoramas.",
+    "highlights": [
+      "World's highest Shiva temple — Tungnath",
+      "Stunning views of Nanda Devi and Chaukhamba",
+      "Peaceful rhododendron and oak forests"
+    ],
+    "seasonMonths": [
+      3,
+      4,
+      5,
+      10,
+      11
+    ]
+  },
+  {
+    "_id": "acf88fac9150e8659566da97",
+    "imgKey": "lohagad",
+    "destTitle": "Lohagad Fort Trek",
+    "location": "Maharashtra",
+    "grade": "Easy",
+    "fees": 600,
+    "feesDisplay": "Rs.600",
+    "duration": "1 Day",
+    "maxAltitude": "3,389 ft",
+    "bestSeason": "October – March",
+    "coordinates": {
+      "lat": 18.7325,
+      "lng": 73.4772
+    },
+    "description": "Lohagad, meaning \"Iron Fort\", is one of the most popular forts near Pune and Lonavala. The well-preserved fort walls, scenic Bhushi Dam views, and easy trail make it perfect for first-time trekkers.",
+    "highlights": [
+      "Well-preserved ancient fort walls and bastions",
+      "Stunning views of Visapur Fort and Pawna Lake",
+      "Easy trail ideal for families and beginners"
+    ],
+    "seasonMonths": [
+      1,
+      2,
+      3,
+      10,
+      11,
+      12
+    ]
+  },
+  {
+    "_id": "7c266883ff22ea357d292806",
+    "imgKey": "torna",
+    "destTitle": "Torna Fort Trek",
+    "location": "Maharashtra",
+    "grade": "Intermediate",
+    "fees": 1200,
+    "feesDisplay": "Rs.1,200",
+    "duration": "1 Day",
+    "maxAltitude": "4,603 ft",
+    "bestSeason": "October – February",
+    "coordinates": {
+      "lat": 18.2772,
+      "lng": 73.6234
+    },
+    "description": "Torna, also known as Prachandagad, is the highest fort in Pune district and the first fort captured by the great Chhatrapati Shivaji Maharaj. The challenging climb rewards with magnificent Sahyadri panoramas.",
+    "highlights": [
+      "First fort captured by Chhatrapati Shivaji Maharaj",
+      "Highest fort in Pune district at 4,603 ft",
+      "Twin peaks of Budhala Machi and Zunjar Machi"
+    ],
+    "seasonMonths": [
+      1,
+      2,
+      10,
+      11,
+      12
+    ]
+  },
+  {
+    "_id": "8e93a7e2de6e6609496569a9",
+    "imgKey": "rajgad",
+    "destTitle": "Rajgad Fort Trek",
+    "location": "Maharashtra",
+    "grade": "Intermediate",
+    "fees": 1500,
+    "feesDisplay": "Rs.1,500",
+    "duration": "2 Days",
+    "maxAltitude": "4,617 ft",
+    "bestSeason": "October – March",
+    "coordinates": {
+      "lat": 18.2442,
+      "lng": 73.682
+    },
+    "description": "Rajgad, the \"King of Forts\", served as the capital of the Maratha Empire for 26 years. This massive fort has three sub-fortresses (machis) spread over the hill, offering a fascinating exploration of Maratha history.",
+    "highlights": [
+      "Capital of Shivaji's empire for over 26 years",
+      "Three sub-fortresses — Padmavati, Sanjivani, and Sanuvarvadi Machi",
+      "Panoramic views of Torna, Sinhagad, and Raigad forts"
+    ],
+    "seasonMonths": [
+      1,
+      2,
+      3,
+      10,
+      11,
+      12
+    ]
+  },
+  {
+    "_id": "d15409204fe05f30c7c5cfb3",
+    "imgKey": "kalsubai",
+    "destTitle": "Kalsubai Peak Trek",
+    "location": "Maharashtra",
+    "grade": "Intermediate",
+    "fees": 1000,
+    "feesDisplay": "Rs.1,000",
+    "duration": "1 Day",
+    "maxAltitude": "5,400 ft",
+    "bestSeason": "October – March",
+    "coordinates": {
+      "lat": 19.5931,
+      "lng": 73.7101
+    },
+    "description": "Kalsubai is the highest peak in Maharashtra, often called the Everest of Maharashtra. The steep but rewarding climb through the Bhandardara region ends at a temple dedicated to Goddess Kalsubai with sweeping Sahyadri views.",
+    "highlights": [
+      "Highest peak in Maharashtra — the 'Everest of Maharashtra'",
+      "Ancient Kalsubai Devi temple at the summit",
+      "Iron ladders and railings for the steepest sections"
+    ],
+    "seasonMonths": [
+      1,
+      2,
+      3,
+      10,
+      11,
+      12
+    ]
+  },
+  {
+    "_id": "5693ea8d15cffd1113108c15",
+    "imgKey": "tikona",
+    "destTitle": "Tikona Fort Trek",
+    "location": "Maharashtra",
+    "grade": "Easy",
+    "fees": 700,
+    "feesDisplay": "Rs.700",
+    "duration": "1 Day",
+    "maxAltitude": "3,568 ft",
+    "bestSeason": "October – March",
+    "coordinates": {
+      "lat": 18.6282,
+      "lng": 73.4765
+    },
+    "description": "Tikona, meaning \"triangle\", is a pyramid-shaped fort near Pawna Lake. The short but exciting climb features rock-cut steps and offers splendid views of Pawna Lake, Lohagad, Visapur, and Tung Fort.",
+    "highlights": [
+      "Distinctive triangular pyramid shape visible from miles away",
+      "Stunning reflections of Pawna Lake from the summit",
+      "Views of four forts — Lohagad, Visapur, Tung, and Tunga"
+    ],
+    "seasonMonths": [
+      1,
+      2,
+      3,
+      10,
+      11,
+      12
+    ]
+  },
+  {
+    "_id": "7c9e681a4b282298f3778714",
+    "imgKey": "prabalgad",
+    "destTitle": "Prabalgad Fort Trek",
+    "location": "Maharashtra",
+    "grade": "Intermediate",
+    "fees": 900,
+    "feesDisplay": "Rs.900",
+    "duration": "1 Day",
+    "maxAltitude": "2,300 ft",
+    "bestSeason": "October – March",
+    "coordinates": {
+      "lat": 18.9564,
+      "lng": 73.2476
+    },
+    "description": "Prabalgad offers stunning views of Kalavantin Durg from close range, making it a popular twin-trek. The fort features carved cisterns and ancient ruins, with the Mumbai skyline occasionally visible on clear days.",
+    "highlights": [
+      "Face-to-face views of the iconic Kalavantin Durg pinnacle",
+      "Ancient water cisterns and fort ruins to explore",
+      "Mumbai skyline visible on clear days"
+    ],
+    "seasonMonths": [
+      1,
+      2,
+      3,
+      10,
+      11,
+      12
+    ]
+  },
+  {
+    "_id": "bd5f708fdf9a0df5319f6edd",
+    "imgKey": "bhimashankar",
+    "destTitle": "Bhimashankar Trek",
+    "location": "Maharashtra",
+    "grade": "Intermediate",
+    "fees": 1800,
+    "feesDisplay": "Rs.1,800",
+    "duration": "2 Days",
+    "maxAltitude": "3,640 ft",
+    "bestSeason": "October – March",
+    "coordinates": {
+      "lat": 19.0693,
+      "lng": 73.5349
+    },
+    "description": "Bhimashankar is home to one of the 12 Jyotirlinga shrines of Lord Shiva and a protected wildlife sanctuary. The dense Shidi Ghat forest trail is rich with biodiversity and culminates at the ancient temple.",
+    "highlights": [
+      "One of the 12 sacred Jyotirlinga shrines of Lord Shiva",
+      "Rich Bhimashankar Wildlife Sanctuary — home to Giant Squirrel",
+      "Ancient temple with ornate Hemadpanthi architecture"
+    ],
+    "seasonMonths": [
+      1,
+      2,
+      3,
+      10,
+      11,
+      12
+    ]
+  },
+  {
+    "_id": "e91593eca60374891afa7a34",
+    "imgKey": "ratangad",
+    "destTitle": "Ratangad Fort Trek",
+    "location": "Maharashtra",
+    "grade": "Hard",
+    "fees": 2200,
+    "feesDisplay": "Rs.2,200",
+    "duration": "2 Days",
+    "maxAltitude": "4,347 ft",
+    "bestSeason": "October – March",
+    "coordinates": {
+      "lat": 19.5834,
+      "lng": 73.7934
+    },
+    "description": "Ratangad in the Bhandardara region is known for its dramatic rock windows — the \"Nedhe\" — carved by nature in the fort walls. The trail passes through dense forests with the stunning Arthur Lake backdrop.",
+    "highlights": [
+      "Iconic \"Nedhe\" — natural rock windows in the fort wall",
+      "Spectacular views of Arthur Lake and Sahyadri peaks",
+      "Trail through dense forest teeming with wildlife"
+    ],
+    "seasonMonths": [
+      1,
+      2,
+      3,
+      10,
+      11,
+      12
+    ]
+  },
+  {
+    "_id": "23394d44e521c4b1d57a802e",
+    "imgKey": "gorakhgad",
+    "destTitle": "Gorakhgad Trek",
+    "location": "Maharashtra",
+    "grade": "Intermediate",
+    "fees": 1100,
+    "feesDisplay": "Rs.1,100",
+    "duration": "1 Day",
+    "maxAltitude": "2,680 ft",
+    "bestSeason": "October – March",
+    "coordinates": {
+      "lat": 19.3748,
+      "lng": 73.5962
+    },
+    "description": "Gorakhgad is a lesser-known gem near Mumbai offering a thrilling semi-technical climb through narrow rock chimney passages. The summit plateau rewards adventurers with solitude and sweeping Sahyadri vistas.",
+    "highlights": [
+      "Exciting narrow rock chimney climb — semi-technical",
+      "Serene, less-crowded alternative to mainstream treks",
+      "Ancient Gorakhnath temple at the summit"
+    ],
+    "seasonMonths": [
+      1,
+      2,
+      3,
+      10,
+      11,
+      12
+    ]
+  },
+  {
+    "_id": "fe51e183f04af67ff7cf1baa",
+    "imgKey": "naneghat",
+    "destTitle": "Naneghat Trek",
+    "location": "Maharashtra",
+    "grade": "Easy",
+    "fees": 800,
+    "feesDisplay": "Rs.800",
+    "duration": "1 Day",
+    "maxAltitude": "2,480 ft",
+    "bestSeason": "October – March",
+    "coordinates": {
+      "lat": 19.2022,
+      "lng": 73.6528
+    },
+    "description": "Naneghat is an ancient mountain pass that was a trade route connecting the Konkan coast to the Deccan plateau. The plateau features an ancient cave with inscriptions of the Satavahana dynasty from the 1st century BC.",
+    "highlights": [
+      "Ancient Satavahana dynasty cave inscriptions from 1st century BC",
+      "Historic trade route through the Sahyadri mountains",
+      "Breathtaking views of the Konkan coast during monsoon"
+    ],
+    "seasonMonths": [
+      1,
+      2,
+      3,
+      10,
+      11,
+      12
+    ]
+  },
+  {
+    "_id": "aaa1f4ad2d22649aafc6887c",
+    "imgKey": "kothaligad",
+    "destTitle": "Kothaligad (Peth Fort) Trek",
+    "location": "Maharashtra",
+    "grade": "Intermediate",
+    "fees": 1000,
+    "feesDisplay": "Rs.1,000",
+    "duration": "1 Day",
+    "maxAltitude": "3,100 ft",
+    "bestSeason": "October – March",
+    "coordinates": {
+      "lat": 18.9634,
+      "lng": 73.5234
+    },
+    "description": "Kothaligad, popularly called Peth Fort, is known for its unique pinnacle rising from the main fort. The rock-cut staircase inside a dark tunnel leading to the summit is its most exciting feature, rewarding trekkers with superb valley views.",
+    "highlights": [
+      "Thrilling dark tunnel with rock-cut steps to the pinnacle",
+      "Unique fort architecture with separate summit tower",
+      "Stunning views of Bhimashankar range and Peth village"
+    ],
+    "seasonMonths": [
+      1,
+      2,
+      3,
+      10,
+      11,
+      12
+    ]
+  },
+  {
+    "_id": "42a019f905dd6e42fadffc9d",
+    "imgKey": "sinhagad",
+    "destTitle": "Sinhagad Fort Trek",
+    "location": "Maharashtra",
+    "grade": "Easy",
+    "fees": 500,
+    "feesDisplay": "Rs.500",
+    "duration": "1 Day",
+    "maxAltitude": "4,380 ft",
+    "bestSeason": "Year-round",
+    "coordinates": {
+      "lat": 18.3576,
+      "lng": 73.7553
+    },
+    "description": "Sinhagad, meaning 'Lion's Fort', is one of the most visited forts near Pune. Famous for the heroic battle of 1670 where Tanaji Malusare died recapturing it for Shivaji, the fort offers easy trails and panoramic Pune views.",
+    "highlights": [
+      "Site of the legendary Battle of Sinhagad (1670)",
+      "Memorial of Maratha warrior Tanaji Malusare",
+      "Iconic Pune sunset viewpoint — famous for local street food"
+    ],
+    "seasonMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ]
+  }
+]

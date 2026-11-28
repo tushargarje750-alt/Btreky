@@ -1,15 +1,21 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
+import { trekImages } from '../../data/images'
+import { errorMessage } from '../../api'
 import { HiOutlinePencil, HiOutlineTrash, HiOutlinePlus, HiOutlineUsers, HiOutlineBookOpen, HiOutlineMap } from 'react-icons/hi'
 import './adminDashboard.scss'
 
-const IMGE_KEYS = ['kalavantin', 'anjaneri', 'gurez', 'everest', 'rajmachi', 'harishchandragad', 'sandhan', 'kedarkantha', 'hampta', 'valleyofflowers', 'roopkund', 'chopta']
+const IMAGE_KEYS = Object.keys(trekImages)
 
-const emptyForm = { imgKey: 'kalavantin', destTitle: '', location: '', grade: 'Easy', fees: '', feesDisplay: '', duration: '', maxAltitude: '', bestSeason: '', description: '', highlights: '' }
+const emptyForm = {
+  imgKey: IMAGE_KEYS[0], destTitle: '', location: '', grade: 'Easy', fees: '', feesDisplay: '',
+  duration: '', maxAltitude: '', bestSeason: '', description: '', highlights: '',
+  lat: '', lng: '',
+}
 
 const AdminDashboard = () => {
-  const { user, token } = useAuth()
+  const { user, authFetch } = useAuth()
   const navigate = useNavigate()
   const [stats, setStats] = useState(null)
   const [treks, setTreks] = useState([])
@@ -18,54 +24,107 @@ const AdminDashboard = () => {
   const [form, setForm] = useState(emptyForm)
   const [saving, setSaving] = useState(false)
   const [tab, setTab] = useState('overview')
+  const [error, setError] = useState('')
+  const [formError, setFormError] = useState('')
+
+  const fetchStats = useCallback(async () => {
+    try {
+      const { ok, data } = await authFetch('/api/admin/stats')
+      if (ok && data) setStats(data)
+      else setError(errorMessage(data, 'Could not load stats'))
+    } catch {
+      setError('Could not connect to server')
+    }
+  }, [authFetch])
+
+  const fetchTreks = useCallback(async () => {
+    try {
+      const { ok, data } = await authFetch('/api/admin/treks')
+      if (ok && Array.isArray(data)) setTreks(data)
+      else setError(errorMessage(data, 'Could not load treks'))
+    } catch {
+      setError('Could not connect to server')
+    }
+  }, [authFetch])
 
   useEffect(() => {
     if (!user || user.role !== 'admin') { navigate('/'); return }
     fetchStats()
     fetchTreks()
-  }, [user, navigate])
+  }, [user, navigate, fetchStats, fetchTreks])
 
-  const authHeaders = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }
-
-  const fetchStats = () =>
-    fetch('/api/admin/stats', { headers: authHeaders })
-      .then(r => r.json()).then(setStats)
-
-  const fetchTreks = () =>
-    fetch('/api/admin/treks', { headers: authHeaders })
-      .then(r => r.json()).then(setTreks)
-
-  const openAdd = () => { setForm(emptyForm); setEditTrek(null); setShowForm(true) }
+  const openAdd = () => { setForm(emptyForm); setEditTrek(null); setFormError(''); setShowForm(true) }
 
   const openEdit = (trek) => {
-    setForm({ ...trek, highlights: trek.highlights.join('\n'), fees: trek.fees })
+    setForm({
+      ...emptyForm,
+      ...trek,
+      highlights: (trek.highlights || []).join('\n'),
+      lat: trek.coordinates?.lat ?? '',
+      lng: trek.coordinates?.lng ?? '',
+    })
     setEditTrek(trek._id)
+    setFormError('')
     setShowForm(true)
   }
 
   const handleDelete = async (id) => {
-    if (!window.confirm('Delete this trek?')) return
-    await fetch(`/api/admin/treks/${id}`, { method: 'DELETE', headers: authHeaders })
+    if (!window.confirm('Delete this trek? Its bookings and reviews will no longer show a trek.')) return
+    setError('')
+    try {
+      const { ok, data } = await authFetch(`/api/admin/treks/${id}`, { method: 'DELETE' })
+      if (!ok) setError(errorMessage(data, 'Could not delete the trek'))
+    } catch {
+      setError('Could not connect to server')
+    }
     fetchTreks()
     fetchStats()
   }
 
   const handleSave = async (e) => {
     e.preventDefault()
+    const fees = Number(form.fees)
+    const lat = Number(form.lat)
+    const lng = Number(form.lng)
+    if (!Number.isFinite(fees) || fees < 0) { setFormError('Price must be a number'); return }
+    if (form.lat === '' || form.lng === '' || !Number.isFinite(lat) || !Number.isFinite(lng)) {
+      setFormError('Latitude and longitude must be numbers')
+      return
+    }
+
     setSaving(true)
+    setFormError('')
     const body = {
-      ...form,
-      fees: Number(form.fees),
-      feesDisplay: form.feesDisplay || `Rs.${Number(form.fees).toLocaleString()}`,
+      imgKey: form.imgKey,
+      destTitle: form.destTitle,
+      location: form.location,
+      grade: form.grade,
+      fees,
+      feesDisplay: form.feesDisplay || `Rs.${fees.toLocaleString('en-IN')}`,
+      duration: form.duration,
+      maxAltitude: form.maxAltitude,
+      bestSeason: form.bestSeason,
+      description: form.description,
       highlights: form.highlights.split('\n').map(h => h.trim()).filter(Boolean),
+      coordinates: { lat, lng },
     }
     const url = editTrek ? `/api/admin/treks/${editTrek}` : '/api/admin/treks'
     const method = editTrek ? 'PUT' : 'POST'
-    await fetch(url, { method, headers: authHeaders, body: JSON.stringify(body) })
-    setSaving(false)
-    setShowForm(false)
-    fetchTreks()
-    fetchStats()
+
+    try {
+      const { ok, data } = await authFetch(url, { method, body })
+      if (!ok) {
+        setFormError(errorMessage(data, 'Could not save the trek'))
+        return
+      }
+      setShowForm(false)
+      fetchTreks()
+      fetchStats()
+    } catch {
+      setFormError('Could not connect to server')
+    } finally {
+      setSaving(false)
+    }
   }
 
   const handleChange = (e) => setForm(p => ({ ...p, [e.target.name]: e.target.value }))
@@ -79,6 +138,8 @@ const AdminDashboard = () => {
           <button className={tab === 'treks' ? 'tabBtn active' : 'tabBtn'} onClick={() => setTab('treks')}>Manage Treks</button>
         </div>
       </div>
+
+      {error && <p className="adminError">{error}</p>}
 
       {tab === 'overview' && stats && (
         <>
@@ -99,7 +160,7 @@ const AdminDashboard = () => {
 
           <div className="recentBookings">
             <h2>Recent Bookings</h2>
-            {stats.recentBookings.length === 0 ? (
+            {!stats.recentBookings?.length ? (
               <p className="emptyText">No bookings yet.</p>
             ) : (
               <div className="bookingsTable">
@@ -139,8 +200,8 @@ const AdminDashboard = () => {
                 <span className={`grade ${trek.grade.toLowerCase()}`}>{trek.grade}</span>
                 <span>{trek.feesDisplay}</span>
                 <span className="actions flex">
-                  <button className="iconBtn edit" onClick={() => openEdit(trek)}><HiOutlinePencil /></button>
-                  <button className="iconBtn delete" onClick={() => handleDelete(trek._id)}><HiOutlineTrash /></button>
+                  <button className="iconBtn edit" onClick={() => openEdit(trek)} aria-label={`Edit ${trek.destTitle}`}><HiOutlinePencil /></button>
+                  <button className="iconBtn delete" onClick={() => handleDelete(trek._id)} aria-label={`Delete ${trek.destTitle}`}><HiOutlineTrash /></button>
                 </span>
               </div>
             ))}
@@ -157,7 +218,7 @@ const AdminDashboard = () => {
                 <div className="formGroup">
                   <label>Image</label>
                   <select name="imgKey" value={form.imgKey} onChange={handleChange}>
-                    {IMGE_KEYS.map(k => <option key={k} value={k}>{k}</option>)}
+                    {IMAGE_KEYS.map(k => <option key={k} value={k}>{k}</option>)}
                   </select>
                 </div>
                 <div className="formGroup">
@@ -171,9 +232,11 @@ const AdminDashboard = () => {
                   ['location', 'Location (State)'],
                   ['fees', 'Price (number)'],
                   ['feesDisplay', 'Price Display (e.g. Rs.700)'],
-                  ['duration', 'Duration'],
+                  ['duration', 'Duration (e.g. 2 Days)'],
                   ['maxAltitude', 'Max Altitude'],
-                  ['bestSeason', 'Best Season'],
+                  ['bestSeason', 'Best Season (e.g. October – March)'],
+                  ['lat', 'Latitude'],
+                  ['lng', 'Longitude'],
                 ].map(([name, label]) => (
                   <div className="formGroup" key={name}>
                     <label>{label}</label>
@@ -189,6 +252,7 @@ const AdminDashboard = () => {
                 <label>Highlights (one per line)</label>
                 <textarea name="highlights" value={form.highlights} onChange={handleChange} rows={3} required />
               </div>
+              {formError && <p className="adminError">{formError}</p>}
               <div className="formActions flex">
                 <button type="button" className="cancelFormBtn" onClick={() => setShowForm(false)}>Cancel</button>
                 <button type="submit" className="btn" disabled={saving}>

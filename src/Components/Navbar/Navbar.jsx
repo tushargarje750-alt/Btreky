@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import './navbar.scss'
 import { IoIosCloseCircle } from "react-icons/io"
 import { TbGridDots } from "react-icons/tb"
@@ -8,11 +8,24 @@ import Auth from '../../Pages/Auth/Auth'
 
 const Navbar = () => {
   const [active, setActive] = useState('navBar')
-  const [showAuth, setShowAuth] = useState(false)
-  const { user, logout } = useAuth()
+  const { user, logout, authModal, openAuth, closeAuth } = useAuth()
+  const location = useLocation()
+  const navigate = useNavigate()
 
   const showNav = () => setActive('navBar activeNavbar')
   const removeNavbar = () => setActive('navBar')
+
+  // Jump to the trek list on the home page, from any page.
+  const goToTreks = (e) => {
+    e.preventDefault()
+    removeNavbar()
+    const scroll = () => document.getElementById('treks')?.scrollIntoView({ behavior: 'smooth' })
+    if (location.pathname === '/') scroll()
+    else {
+      navigate('/')
+      setTimeout(scroll, 100)
+    }
+  }
 
   return (
     <>
@@ -30,10 +43,7 @@ const Navbar = () => {
                 <Link to="/" className="navLink" onClick={removeNavbar}>Home</Link>
               </li>
               <li className="navItem">
-                <Link to="/" className="navLink" onClick={removeNavbar}>Treks</Link>
-              </li>
-              <li className="navItem">
-                <Link to="/" className="navLink" onClick={removeNavbar}>Community</Link>
+                <a href={`${process.env.PUBLIC_URL}/`} className="navLink" onClick={goToTreks}>Treks</a>
               </li>
               <li className="navItem">
                 <Link to="/recommend" className="navLink aiNavLink" onClick={removeNavbar}>✨ AI Recommender</Link>
@@ -58,7 +68,7 @@ const Navbar = () => {
                   </button>
                 </>
               ) : (
-                <button className="btn" onClick={() => { setShowAuth(true); removeNavbar() }}>
+                <button className="btn" onClick={() => { openAuth(); removeNavbar() }}>
                   Login / SignUp
                 </button>
               )}
@@ -75,7 +85,7 @@ const Navbar = () => {
         </header>
       </section>
 
-      {showAuth && <Auth onClose={() => setShowAuth(false)} />}
+      {authModal && <Auth notice={authModal.notice} onClose={closeAuth} />}
     </>
   )
 }

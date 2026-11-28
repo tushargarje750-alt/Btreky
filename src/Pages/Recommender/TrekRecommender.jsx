@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { trekImages } from '../../data/images'
+import { useAuth } from '../../context/AuthContext'
+import { errorMessage } from '../../api'
 import './trekRecommender.scss'
 
 const steps = [
@@ -56,6 +58,7 @@ const TrekRecommender = () => {
   const [result, setResult] = useState(null)
   const [error, setError] = useState(null)
   const navigate = useNavigate()
+  const { user, authFetch, openAuth } = useAuth()
 
   const handleSelect = async option => {
     const step = steps[currentStep]
@@ -67,16 +70,24 @@ const TrekRecommender = () => {
       return
     }
 
+    if (!user) {
+      openAuth('Log in to see your recommended trek. Your answers are kept.')
+      return
+    }
+
+    await fetchRecommendation(newAnswers)
+  }
+
+  const fetchRecommendation = async prefs => {
     setLoading(true)
     setError(null)
     try {
-      const res = await fetch('/api/ai/recommend', {
+      const { ok, status, data } = await authFetch('/api/ai/recommend', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(newAnswers),
+        body: prefs,
       })
-      const data = await res.json()
-      if (!res.ok) throw new Error(data.error || 'Something went wrong')
+      if (status === 401) return
+      if (!ok || !data?.trek) throw new Error(errorMessage(data, 'Something went wrong'))
       setResult(data)
     } catch (err) {
       setError(err.message)
@@ -94,6 +105,7 @@ const TrekRecommender = () => {
   }
 
   const progress = (currentStep / steps.length) * 100
+  const allAnswered = steps.every(s => answers[s.key])
 
   if (loading) {
     return (
@@ -121,11 +133,11 @@ const TrekRecommender = () => {
   }
 
   if (result) {
-    const { trek, explanation } = result
+    const { trek, explanation, source } = result
     return (
       <div className="recommender section container">
         <div className="resultWrapper">
-          <div className="resultBadge">✨ AI Recommended Trek</div>
+          <div className="resultBadge">{source === 'ai' ? '✨ AI Recommended Trek' : '✨ Your Best Match'}</div>
           <div className="resultCard">
             <div className="resultImg">
               <img src={trekImages[trek.imgKey]} alt={trek.destTitle} />
@@ -198,7 +210,7 @@ const TrekRecommender = () => {
             {step.options.map(opt => (
               <button
                 key={opt.label}
-                className="optionBtn"
+                className={`optionBtn ${answers[step.key] === opt.label ? 'selected' : ''}`}
                 onClick={() => handleSelect(opt)}
               >
                 <span className="optLabel">{opt.label}</span>
@@ -207,6 +219,12 @@ const TrekRecommender = () => {
             ))}
           </div>
         </div>
+
+        {user && allAnswered && currentStep === steps.length - 1 && (
+          <button className="btn showMatchBtn" onClick={() => fetchRecommendation(answers)}>
+            Show my match
+          </button>
+        )}
 
         {currentStep > 0 && (
           <button className="backStepBtn" onClick={() => setCurrentStep(prev => prev - 1)}>
